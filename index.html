@@ -537,28 +537,6 @@
         padding: 2px 8px;
         border-radius: 999px;
       }
-      .sidebar-promo-box {
-        margin-top: auto;
-        background: var(--accent-lime);
-        color: var(--text-dark);
-        border-radius: 20px;
-        padding: 16px;
-      }
-      .sidebar-promo-title { font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 4px; }
-      .sidebar-promo-sub { font-size: 12px; color: #36392a; margin-bottom: 12px; line-height: 1.35; }
-      .sidebar-promo-btn {
-        width: 100%;
-        background: var(--bg-sidebar);
-        color: #ffffff;
-        border: none;
-        border-radius: 999px;
-        padding: 9px 14px;
-        font-family: 'Sarabun', sans-serif;
-        font-weight: 600;
-        font-size: 13px;
-        cursor: pointer;
-        display: flex; align-items: center; justify-content: center; gap: 6px;
-      }
       .mobile-header { display: none; }
       .content-area { margin-left: 268px; }
     }
@@ -566,7 +544,7 @@
     /* Mobile Navigation & Responsive */
     @media (max-width: 767px) {
       body { flex-direction: column; }
-      .desktop-only, .logo-area, .sidebar-promo-box, .top-bar { display: none !important; }
+      .desktop-only, .logo-area, .top-bar { display: none !important; }
       .bento-kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
       .quick-action-grid { grid-template-columns: 1fr; gap: 10px; }
       .phone-grid-3 { grid-template-columns: 1fr; gap: 8px; }
@@ -584,18 +562,6 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-      }
-      .db-header-btn {
-        background: var(--accent-lime);
-        color: var(--text-dark);
-        padding: 6px 14px;
-        border-radius: 999px;
-        font-size: 12.5px;
-        font-weight: 700;
-        text-decoration: none;
-        display: flex;
-        align-items: center;
-        gap: 5px;
       }
 
       .main-nav {
@@ -671,14 +637,6 @@
         <div class="nav-item-left"><i class="fa-solid fa-book-medical"></i><span class="nav-text">คู่มือ</span></div>
       </a>
     </div>
-
-    <div class="sidebar-promo-box">
-      <div class="sidebar-promo-title">Google Sheet DB</div>
-      <div class="sidebar-promo-sub">เชื่อมต่อฐานข้อมูลระบบส่งต่อดูแลต่อเนื่องแบบเรียลไทม์</div>
-      <button type="button" class="sidebar-promo-btn" onclick="openDatabase()">
-        <i class="fa-solid fa-database"></i> เปิดฐานข้อมูล
-      </button>
-    </div>
   </nav>
 
   <!-- Mobile Sticky Header -->
@@ -687,7 +645,6 @@
       <span style="background:#d6f36b; color:#191a1e; width:28px; height:28px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-size:14px;"><i class="fa-solid fa-hand-holding-medical"></i></span>
       <span>IPD3 HHC</span>
     </div>
-    <a href="#" class="db-header-btn" onclick="openDatabase()"><i class="fa-solid fa-database"></i> ฐานข้อมูล</a>
   </header>
 
   <main class="content-area">
@@ -1237,7 +1194,6 @@
         <div class="pdf-bold">2.สรุปสภาพผู้ป่วยที่สำคัญก่อนส่งต่อ</div>
         <div class="pdf-line">V/S: T<span class="pdf-dot" id="p_t" style="width:40px;"></span>PR<span class="pdf-dot" id="p_pr" style="width:40px;"></span>RR<span class="pdf-dot" id="p_rr" style="width:40px;"></span>BP<span class="pdf-dot" id="p_bp" style="width:70px;"></span>BW<span class="pdf-dot" id="p_bw" style="width:40px;"></span>ADL<span class="pdf-dot" id="p_adl" style="width:50px;"></span>PPS<span class="pdf-dot" id="p_pps" style="flex:1;"></span></div>
 
-        <!-- หัวข้ออยู่บรรทัดบน ข้อความอยู่บรรทัดล่างเต็มความกว้าง -->
         <div style="margin-top:4px; width:100%;">
           <div style="font-weight:bold; margin-bottom:2px;">อาการและอาการแสดง/สภาพผู้ป่วยปัจจุบันและปัญหาสำคัญที่ต้องการส่งต่อ:</div>
           <div class="pdf-dot" id="p_clinical_status" style="display:block; width:100%; box-sizing:border-box; white-space:normal; line-height:1.4; min-height:20px; padding-left:8px;"></div>
@@ -2206,13 +2162,6 @@
             }
           });
         }
-      } catch(e) {}
-    }
-
-    async function openDatabase() { 
-      try {
-        const res = await serverCall('getDatabaseUrl');
-        if(res.url) window.open(res.url, '_blank');
       } catch(e) {}
     }
   </script>
