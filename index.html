@@ -5,96 +5,463 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>IPD3 HHC Cloud</title>
   
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%231a73e8' d='M160 48c0-26.5 21.5-48 48-48h32c26.5 0 48 21.5 48 48v32h32c26.5 0 48 21.5 48 48v32c0 26.5-21.5 48-48 48h-32v32c0 26.5-21.5 48-48 48h-32c-26.5 0-48-21.5-48-48v-32h-32c-26.5 0-48-21.5-48-48v-32c0-26.5 21.5-48 48-48h32V48zM0 384c0-21.2 11.2-40.6 29.3-51.1l74-44.4c8.4-5 19.3-3.6 26.3 3.1l21.2 21.2c5 5 12 7.2 19 6.2l91.1-13c6.8-1 13.9 1.1 19 6.2l87.2 87.2c6.2 6.2 14.6 9.4 23.3 8.8l75.4-5c9-1.2 17.5 4.8 19.3 13.7l9.4 46.8c2.4 12-4.1 23.9-15.6 28l-85.1 30.4c-17.7 6.3-37 7.5-55.5 3.3L237 475.2c-15.8-3.6-30-11.8-41.2-23l-34.9-34.9c-8.8-8.8-21.7-12.3-34-9.3L15.3 434C6.2 436.5 0 428.1 0 418.5V384z'/%3E%3C/svg%3E">
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%23191a1e' d='M160 48c0-26.5 21.5-48 48-48h32c26.5 0 48 21.5 48 48v32h32c26.5 0 48 21.5 48 48v32c0 26.5-21.5 48-48 48h-32v32c0 26.5-21.5 48-48 48h-32c-26.5 0-48-21.5-48-48v-32h-32c-26.5 0-48-21.5-48-48v-32c0-26.5 21.5-48 48-48h32V48zM0 384c0-21.2 11.2-40.6 29.3-51.1l74-44.4c8.4-5 19.3-3.6 26.3 3.1l21.2 21.2c5 5 12 7.2 19 6.2l91.1-13c6.8-1 13.9 1.1 19 6.2l87.2 87.2c6.2 6.2 14.6 9.4 23.3 8.8l75.4-5c9-1.2 17.5 4.8 19.3 13.7l9.4 46.8c2.4 12-4.1 23.9-15.6 28l-85.1 30.4c-17.7 6.3-37 7.5-55.5 3.3L237 475.2c-15.8-3.6-30-11.8-41.2-23l-34.9-34.9c-8.8-8.8-21.7-12.3-34-9.3L15.3 434C6.2 436.5 0 428.1 0 418.5V384z'/%3E%3C/svg%3E">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   
   <style>
-    :root { --nav-bg: #0d2a4a; --primary: #1a73e8; --text-main: #202124; }
-    body { margin: 0; font-family: 'Sarabun', sans-serif; background: #f0f4f9; color: var(--text-main); display: flex; min-height: 100vh; overflow-x: hidden; }
-    .content-area { flex-grow: 1; padding: 20px; }
-    .page { display: none; animation: fadeIn 0.3s; }
+    :root {
+      --bg-sidebar: #191a1e;
+      --bg-canvas: #eaebee;
+      --bg-card: #ffffff;
+      --bg-card-dark: #212226;
+      --accent-lime: #d6f36b;
+      --accent-lavender: #bcb2f6;
+      --text-dark: #191a1e;
+      --text-muted: #767880;
+      --border-soft: #e2e4e9;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Sarabun', sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .font-display { font-family: 'Kanit', 'Sarabun', sans-serif; }
+    .swal2-popup { font-family: 'Sarabun', sans-serif !important; border-radius: 22px !important; }
+
+    /* Shell & Layout */
+    .content-area {
+      flex-grow: 1;
+      padding: 24px 28px;
+      max-width: 100%;
+    }
+    .page { display: none; animation: fadeIn 0.28s ease; }
     .page.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    .card { background: #fff; border-radius: 12px; padding: 25px; margin-bottom: 20px; border: 1px solid #e0e0e0; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-    .card-header { border-bottom: 2px solid #f0f4f9; margin-bottom: 20px; padding-bottom: 10px; font-weight:bold;}
-    .section-title { font-weight: 600; color: var(--primary); margin: 20px 0 10px 0; padding-bottom: 5px; border-bottom: 1px dashed #ccc;}
+    /* Top Header Bar (Desktop) */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .user-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--bg-sidebar);
+      color: var(--accent-lime);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .user-chip-title { font-family: 'Kanit', sans-serif; font-weight: 600; font-size: 15px; color: var(--text-dark); }
+    .user-chip-sub { font-size: 12px; color: var(--text-muted); }
 
-    .home-shortcut-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
-    .home-menu-card {
-      background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
-      border: 1px solid #dbeafe;
-      border-radius: 14px;
-      padding: 18px 16px;
+    .top-search-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .search-pill {
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--border-soft);
+      width: 260px;
+    }
+    .search-pill input {
+      border: none; outline: none; background: transparent;
+      font-family: 'Sarabun', sans-serif; font-size: 14px; width: 100%; color: var(--text-dark);
+    }
+    .icon-circle-btn {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text-dark);
+      position: relative;
+      transition: 0.2s;
+    }
+    .icon-circle-btn:hover { background: var(--bg-sidebar); color: var(--accent-lime); }
+    .dot-badge {
+      position: absolute; top: 8px; right: 9px;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #9ecb24;
+    }
+
+    /* Page Hero Title */
+    .hero-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hero-title {
+      font-family: 'Kanit', sans-serif;
+      font-size: 28px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--text-dark);
+      line-height: 1.2;
+    }
+    .hero-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 4px 0 0 0;
+    }
+    .pill-date-badge {
+      background: #ffffff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dark);
+      border: 1px solid var(--border-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Bento Cards */
+    .card {
+      background: var(--bg-card);
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(0,0,0,0.04);
+      box-shadow: 0 2px 10px rgba(25, 26, 30, 0.03);
+    }
+    .card-dark {
+      background: var(--bg-card-dark);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f1f2f5;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .card-header h3 { margin: 0; font-size: 18px; font-weight: 600; color: var(--text-dark); }
+
+    /* KPI Bento Grid */
+    .bento-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(0,0,0,0.04);
+      transition: transform 0.2s;
+    }
+    .kpi-card:hover { transform: translateY(-2px); }
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+    .kpi-icon-box {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: #f4f5f7; color: var(--text-dark);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .kpi-num {
+      font-family: 'Kanit', sans-serif;
+      font-size: 32px;
+      font-weight: 600;
+      color: var(--text-dark);
+      line-height: 1;
+    }
+    .kpi-unit { font-size: 13px; color: var(--text-muted); }
+    .kpi-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-lime { background: var(--accent-lime); color: var(--text-dark); }
+    .pill-lavender { background: var(--accent-lavender); color: var(--text-dark); }
+    .pill-dark { background: var(--bg-sidebar); color: #ffffff; }
+
+    /* Quick Action Bento Row */
+    .quick-action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .quick-btn-card {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 16px 18px;
       display: flex;
       align-items: center;
       gap: 14px;
       cursor: pointer;
-      transition: all 0.22s ease;
-      box-shadow: 0 3px 8px rgba(13, 42, 74, 0.05);
+      transition: all 0.2s ease;
       text-align: left;
     }
-    .home-menu-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(26, 115, 232, 0.14); border-color: var(--primary); }
-    .home-menu-icon {
-      width: 48px; height: 48px; border-radius: 12px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px; flex-shrink: 0; color: #fff;
+    .quick-btn-card:hover {
+      background: var(--bg-sidebar);
+      color: #ffffff;
+      transform: translateY(-2px);
     }
-    .home-menu-title { font-weight: 700; font-size: 16px; color: var(--nav-bg); }
-    .home-menu-sub { font-size: 12px; color: #5f6368; margin-top: 2px; }
+    .quick-btn-card:hover .q-sub { color: #a1a3ab; }
+    .q-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .q-title { font-family: 'Kanit', sans-serif; font-weight: 600; font-size: 15px; }
+    .q-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
-    .phone-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-
-    .filter-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    /* Forms & Inputs */
+    .section-title {
+      font-family: 'Kanit', sans-serif;
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--text-dark);
+      margin: 22px 0 12px 0;
+      padding: 8px 14px;
+      background: #f4f5f7;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title::before {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent-lime);
+      border: 2px solid var(--bg-sidebar);
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .form-group.full-width { grid-column: span 2; }
-    label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 14px;}
-    .req-star { color: #d32f2f; font-weight: 700; }
-    .input-modern { width: 100%; padding: 10px; border: 1px solid #dadce0; border-radius: 8px; font-family: 'Sarabun'; font-size: 14px; box-sizing: border-box; }
-    .input-group { display: flex; gap: 5px; }
-    .btn-search { background: var(--nav-bg); color: white; border: none; padding: 0 15px; border-radius: 8px; cursor: pointer; }
-    
-    .card-bg-light { background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #ddd; }
-    .checkbox-group { display: flex; flex-wrap: wrap; gap: 15px; padding: 10px; background: white; border-radius: 8px; border: 1px solid #eee; margin-top:5px; }
-    .checkbox-group label { display: flex; align-items: center; gap: 5px; font-weight: normal; cursor: pointer; margin:0;}
+    .phone-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13.5px; color: #363840; }
+    .req-star { color: #e11d48; font-weight: 700; }
 
-    .btn { padding: 8px 15px; border-radius: 8px; border: none; cursor: pointer; font-family: 'Sarabun'; font-size: 14px; display: inline-flex; align-items: center; gap: 5px; transition: 0.2s;}
-    .btn:active { transform: scale(0.95); }
-    .btn-primary { background: var(--primary); color: white; width: 100%; justify-content: center; }
-    .btn-outline { background: white; border: 1px solid #dadce0; color: var(--primary); }
-    .btn-danger { background: #ffebee; color: #d32f2f; border: 1px solid #ffcdd2;}
-    .btn-success { background: #0f9d58; color: white; }
-    .btn-edit { background: #e3f2fd; color: #1976d2; border: 1px solid #bbdefb; }
+    .input-modern {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #e2e4e9;
+      border-radius: 14px;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 14px;
+      background: #fafafa;
+      color: var(--text-dark);
+      transition: 0.2s;
+    }
+    .input-modern:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--bg-sidebar);
+      box-shadow: 0 0 0 3px rgba(214, 243, 107, 0.45);
+    }
+    .input-group { display: flex; gap: 8px; }
+    .btn-search {
+      background: var(--bg-sidebar);
+      color: var(--accent-lime);
+      border: none;
+      padding: 0 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .btn-search:hover { opacity: 0.9; }
 
+    .card-bg-light {
+      background: #f7f8fa;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid #e6e8ed;
+    }
+    .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #eceef2;
+      margin-top: 5px;
+    }
+    .checkbox-group label {
+      display: flex; align-items: center; gap: 6px;
+      font-weight: 400; cursor: pointer; margin: 0; font-size: 13.5px;
+    }
+
+    /* Pill Buttons */
+    .btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: var(--bg-sidebar);
+      color: var(--accent-lime);
+      width: 100%;
+      justify-content: center;
+    }
+    .btn-primary:hover { background: #2a2c32; }
+    .btn-outline {
+      background: #ffffff;
+      border: 1.5px solid #dcdfe6;
+      color: var(--text-dark);
+    }
+    .btn-outline:hover { border-color: var(--bg-sidebar); background: #f8f9fa; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .btn-success { background: var(--accent-lime); color: var(--text-dark); }
+    .btn-success:hover { background: #c9ea52; }
+    .btn-edit { background: #ede9fe; color: #5b21b6; }
+
+    /* Tables & Tracking Cards */
     .modern-table { width: 100%; border-collapse: collapse; }
-    .modern-table th { background: #f8f9fa; padding: 12px; border-bottom: 2px solid #ddd; text-align:left;}
-    .modern-table td { padding: 12px; border-bottom: 1px solid #eee; }
+    .modern-table th {
+      background: #f4f5f7;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .modern-table th:first-child { border-radius: 12px 0 0 12px; }
+    .modern-table th:last-child { border-radius: 0 12px 12px 0; }
+    .modern-table td { padding: 12px 14px; border-bottom: 1px solid #f1f2f5; font-size: 14px; }
     .table-responsive { overflow-x: auto; width: 100%; }
-    
-    .card-view-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; margin-top: 20px; width: 100%; }
-    .track-card { background: white; border-top: 5px solid var(--primary); padding: 15px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
-    .track-card.status-success { border-top-color: #0f9d58; }
-    .track-card.status-waiting { border-top-color: #f4b400; }
-    .track-card.status-danger { border-top-color: #d32f2f; }
-    
-    .timeline { display: flex; flex-direction: column; gap: 15px; margin-top: 15px; width: 100%; }
-    .timeline-item { background: white; border-left: 4px solid var(--primary); padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-    
-    .card-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
-    .card-actions .btn { flex: 1; justify-content: center; }
 
-    .loading-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(13, 42, 74, 0.9); z-index: 10000; justify-content: center; align-items: center; }
-    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+    .card-view-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-top: 16px; width: 100%; }
+    .track-card {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      position: relative;
+      overflow: hidden;
+    }
+    .track-card::before {
+      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+      background: var(--accent-lavender);
+    }
+    .track-card.status-success::before { background: var(--accent-lime); }
+    .track-card.status-waiting::before { background: #facc15; }
+    .track-card.status-danger::before { background: #f43f5e; }
+
+    .timeline { display: flex; flex-direction: column; gap: 12px; margin-top: 15px; width: 100%; }
+    .timeline-item {
+      background: #ffffff;
+      border-left: 5px solid var(--bg-sidebar);
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+    }
+    .card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+    .card-actions .btn { flex: 1; justify-content: center; padding: 8px 10px; font-size: 13px; }
+
+    /* Modals & Overlay */
+    .loading-overlay {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(25, 26, 30, 0.92); z-index: 10000;
+      justify-content: center; align-items: center;
+    }
+    .modal-overlay {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(25, 26, 30, 0.6); backdrop-filter: blur(4px);
+      z-index: 1000; justify-content: center; align-items: center;
+    }
     .modal-overlay.active { display: flex; }
-    .modal-content { width: 90%; max-width: 500px; max-height: 90vh; overflow-y:auto; background:white; padding:20px; border-radius:12px;}
-    .btn-close { background: none; border: none; font-size: 20px; cursor: pointer; }
+    .modal-content {
+      width: 92%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+      background: #ffffff; padding: 24px; border-radius: 24px;
+    }
+    .btn-close { background: #f4f5f7; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; cursor: pointer; }
 
-    .pdf-container { width: 794px; background: white; color: black; padding: 15px 25px 15px 25px; box-sizing: border-box; font-size: 11.5px; line-height: 1.35; box-shadow: 0 0 10px rgba(0,0,0,0.5);}
+    /* Guide Tabs */
+    .guide-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 20px; }
+    .g-tab {
+      padding: 10px 20px; border-radius: 999px; font-weight: 600; font-size: 14px;
+      border: 1px solid var(--border-soft); background: #ffffff; color: var(--text-dark);
+      cursor: pointer; transition: 0.2s; font-family: 'Sarabun';
+    }
+    .g-tab:hover { background: #f4f5f7; }
+    .g-tab.active-area, .g-tab.active-adl, .g-tab.active-mrs, .g-tab.active-pps {
+      background: var(--bg-sidebar); color: var(--accent-lime); border-color: var(--bg-sidebar);
+    }
+    .g-content { display: none; animation: fadeIn 0.3s; }
+    .g-content.active { display: block; }
+    .g-card-item { background: #ffffff; border-radius: 18px; padding: 18px; border: 1px solid var(--border-soft); margin-bottom: 14px; }
+    .radio-custom { accent-color: var(--bg-sidebar); width: 1.15rem; height: 1.15rem; cursor: pointer; }
+    .mrs-row { display: flex; align-items: center; padding: 14px 16px; border-radius: 16px; border: 1px solid #e2e4e9; margin-bottom: 10px; cursor: pointer; transition: 0.2s; background: #ffffff; }
+    .mrs-row.selected { outline: 3px solid var(--bg-sidebar); outline-offset: -2px; }
+    .pps-table-gui { width: 100%; border-collapse: collapse; min-width: 700px; text-align: left; }
+    .pps-table-gui th, .pps-table-gui td { padding: 11px; border: 1px solid #eef0f4; }
+    .pps-table-gui tr { cursor: pointer; }
+    .pps-table-gui tr.selected { background: #f3e8ff; outline: 2px solid #7c3aed; outline-offset: -1px; }
+
+    /* PDF Template (A4 Print Format) */
+    .pdf-container { width: 794px; background: white; color: black; padding: 15px 25px 15px 25px; box-sizing: border-box; font-size: 11.5px; line-height: 1.35; box-shadow: 0 0 20px rgba(0,0,0,0.5);}
     .pdf-title { text-align:center; font-weight:bold; font-size:15px; margin-bottom:4px; }
     .pdf-bold { font-weight: bold; margin-top: 4px; font-size: 12px;}
     .pdf-line { display: flex; align-items: flex-end; margin-bottom: 2px; white-space: nowrap; width: 100%;}
@@ -103,166 +470,380 @@
     .pdf-table th, .pdf-table td { border: 1px solid #000; padding: 4px; text-align: left; }
     .cb { font-size: 12.5px; margin-right: 2px;}
 
-    .guide-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 25px; }
-    .g-tab { padding: 12px 24px; border-radius: 30px; font-weight: 600; font-size: 16px; border: none; background: #e5e7eb; color: #4b5563; cursor: pointer; transition: 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.05); font-family: 'Sarabun';}
-    .g-tab:hover { background: #d1d5db; }
-    .g-tab.active-area { background: #2563eb; color: white; }
-    .g-tab.active-adl { background: #10b981; color: white; }
-    .g-tab.active-mrs { background: #3b82f6; color: white; }
-    .g-tab.active-pps { background: #8b5cf6; color: white; }
-    .g-content { display: none; animation: fadeIn 0.4s; }
-    .g-content.active { display: block; }
-    
-    .g-card-item { background: white; border-radius: 16px; padding: 20px; border: 1px solid #eee; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); transition: 0.2s;}
-    .g-card-item:hover { transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.05); }
-    .radio-custom { accent-color: #10b981; width: 1.25rem; height: 1.25rem; cursor: pointer; }
-    
-    .mrs-row { display: flex; align-items: center; padding: 15px; border-radius: 12px; border: 1px solid #ddd; margin-bottom: 10px; cursor: pointer; transition: 0.2s; background: white; }
-    .mrs-row:hover { transform: scale(1.01); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
-    .mrs-row.selected { outline: 3px solid #3b82f6; outline-offset: -2px; }
-
-    .pps-table-gui { width: 100%; border-collapse: collapse; min-width: 700px; text-align: left; }
-    .pps-table-gui th, .pps-table-gui td { padding: 12px; border: 1px solid #f3f4f6; }
-    .pps-table-gui tr { cursor: pointer; transition: 0.2s; }
-    .pps-table-gui tr:hover { background: #faf5ff; }
-    .pps-table-gui tr.selected { background: #f3e8ff; outline: 2px solid #a855f7; outline-offset: -1px; }
-
+    /* Sidebar Navigation (Desktop) */
     @media (min-width: 768px) {
-      .main-nav { width: 250px; position: fixed; height: 100vh; background: var(--nav-bg); color: white; display: flex; flex-direction: column; }
-      .logo-area { padding: 25px 20px; font-size: 18px; font-weight: bold; border-bottom: 1px solid rgba(255,255,255,0.1); }
-      .nav-links { display: flex; flex-direction: column; height: 100%; }
-      .nav-item { padding: 15px 20px; color: #ccc; text-decoration: none; display: flex; align-items: center; gap: 10px; }
-      .nav-item.active { background: rgba(255,255,255,0.1); color: white; border-left: 4px solid var(--primary);}
+      .main-nav {
+        width: 245px;
+        position: fixed;
+        top: 14px;
+        left: 14px;
+        bottom: 14px;
+        background: var(--bg-sidebar);
+        color: #ffffff;
+        border-radius: 26px;
+        display: flex;
+        flex-direction: column;
+        padding: 22px 14px;
+        z-index: 100;
+      }
+      .logo-area {
+        padding: 4px 12px 22px 12px;
+        font-family: 'Kanit', sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #ffffff;
+      }
+      .logo-spark {
+        width: 32px; height: 32px;
+        border-radius: 10px;
+        background: var(--accent-lime);
+        color: var(--bg-sidebar);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 16px;
+      }
+      .nav-links {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+      }
+      .nav-item {
+        padding: 12px 16px;
+        color: #a6a8b0;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-radius: 999px;
+        font-size: 14.5px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+      }
+      .nav-item-left { display: flex; align-items: center; gap: 12px; }
+      .nav-item:hover { color: #ffffff; background: rgba(255,255,255,0.06); }
+      .nav-item.active {
+        background: #ffffff;
+        color: var(--text-dark);
+        font-weight: 700;
+      }
+      .nav-pill-count {
+        background: var(--accent-lime);
+        color: var(--text-dark);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+      .sidebar-promo-box {
+        margin-top: auto;
+        background: var(--accent-lime);
+        color: var(--text-dark);
+        border-radius: 20px;
+        padding: 16px;
+      }
+      .sidebar-promo-title { font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+      .sidebar-promo-sub { font-size: 12px; color: #36392a; margin-bottom: 12px; line-height: 1.35; }
+      .sidebar-promo-btn {
+        width: 100%;
+        background: var(--bg-sidebar);
+        color: #ffffff;
+        border: none;
+        border-radius: 999px;
+        padding: 9px 14px;
+        font-family: 'Sarabun', sans-serif;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        display: flex; align-items: center; justify-content: center; gap: 6px;
+      }
       .mobile-header { display: none; }
-      .content-area { margin-left: 250px; }
-      .db-link-desktop { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px;}
+      .content-area { margin-left: 268px; }
     }
 
+    /* Mobile Navigation & Responsive */
     @media (max-width: 767px) {
       body { flex-direction: column; }
-      .desktop-only { display: none !important; }
-      .logo-area { display: none; }
-      .db-link-desktop { display: none !important; }
-      .home-shortcut-grid { grid-template-columns: 1fr; gap: 10px; }
+      .desktop-only, .logo-area, .sidebar-promo-box, .top-bar { display: none !important; }
+      .bento-kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .quick-action-grid { grid-template-columns: 1fr; gap: 10px; }
       .phone-grid-3 { grid-template-columns: 1fr; gap: 8px; }
 
-      .mobile-header { background: var(--primary); color: white; padding: 15px; font-weight: 600; font-size: 18px; position: sticky; top: 0; z-index: 999; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center;}
-      .db-header-btn { background: rgba(255,255,255,0.2); color: white; padding: 6px 12px; border-radius: 8px; font-size: 13px; text-decoration: none; display: flex; align-items: center; gap: 5px;}
-      
-      .main-nav { 
-        position: fixed; bottom: 15px; left: 15px; width: calc(100% - 30px); 
-        background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
-        display: flex; flex-direction: row; justify-content: space-around; padding: 10px 5px; 
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12); border: 1px solid rgba(255, 255, 255, 0.5);
-        border-radius: 20px; z-index: 1000; box-sizing: border-box;
+      .mobile-header {
+        background: var(--bg-sidebar);
+        color: #ffffff;
+        padding: 14px 18px;
+        font-family: 'Kanit', sans-serif;
+        font-weight: 600;
+        font-size: 18px;
+        position: sticky;
+        top: 0;
+        z-index: 999;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .db-header-btn {
+        background: var(--accent-lime);
+        color: var(--text-dark);
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .main-nav {
+        position: fixed;
+        bottom: 14px;
+        left: 14px;
+        width: calc(100% - 28px);
+        background: var(--bg-sidebar);
+        display: flex;
+        flex-direction: row;
+        justify-content: space-around;
+        padding: 8px 6px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+        border-radius: 999px;
+        z-index: 1000;
       }
       .nav-links { display: flex; justify-content: space-around; width: 100%; align-items: center; }
-      .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; color: #80868b; width: 20%; transition: all 0.3s ease; padding: 6px 0; border-radius: 12px; }
-      .nav-item i { font-size: 22px; margin-bottom: 4px; transition: 0.3s; }
-      .nav-item .nav-text { display: block; font-size: 11px; font-weight: 500; }
-      .nav-item.active { background: rgba(26, 115, 232, 0.1); color: var(--primary); transform: translateY(-3px); }
-      .nav-item.active i { transform: scale(1.1); }
-      
-      .content-area { padding: 15px; padding-bottom: 110px; background: #f0f4f9; }
-      .card { border-radius: 16px; padding: 20px; border: none; }
+      .nav-item {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        text-decoration: none; color: #9ca3af; width: 20%;
+        padding: 6px 0; border-radius: 999px; transition: 0.2s;
+      }
+      .nav-item-left { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+      .nav-item i { font-size: 18px; }
+      .nav-item .nav-text { font-size: 10.5px; font-weight: 500; }
+      .nav-pill-count { display: none; }
+      .nav-item.active {
+        background: var(--accent-lime);
+        color: var(--text-dark);
+        font-weight: 700;
+      }
+
+      .content-area { padding: 16px; padding-bottom: 105px; }
+      .card { border-radius: 20px; padding: 18px; }
       .form-grid { grid-template-columns: 1fr; gap: 12px; }
       .form-group.full-width { grid-column: span 1; }
-      .btn { padding: 12px 15px; font-size: 15px; border-radius: 10px; }
+      .hero-title { font-size: 22px; }
     }
-  </style>
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <style>
-    .swal2-popup { font-family: 'Sarabun', sans-serif !important; }
   </style>
 </head>
 <body>
 
   <div id="loading-overlay" class="loading-overlay">
     <div style="text-align:center;">
-      <i class="fa-solid fa-spinner fa-spin" style="font-size: 50px; color: white; margin-bottom: 20px;"></i>
-      <h2 style="color: white; font-weight: 500;">กำลังประมวลผล...<br><small style="font-size: 14px;">กรุณารอสักครู่ ห้ามปิดหน้าจอ</small></h2>
+      <i class="fa-solid fa-spinner fa-spin" style="font-size: 46px; color: #d6f36b; margin-bottom: 16px;"></i>
+      <h2 style="color: white; font-weight: 500; margin:0;">กำลังประมวลผล...</h2>
+      <p style="color: #a6a8b0; font-size: 14px; margin-top:6px;">กรุณารอสักครู่ ห้ามปิดหน้าจอ</p>
     </div>
   </div>
 
+  <!-- Sidebar Navigation -->
   <nav class="main-nav">
-    <div class="logo-area"><i class="fa-solid fa-hand-holding-medical"></i><span style="margin-left:8px;">IPD3 HHC Cloud</span></div>
+    <div class="logo-area">
+      <div class="logo-spark"><i class="fa-solid fa-hand-holding-medical"></i></div>
+      <span>IPD3 HHC</span>
+    </div>
     <div class="nav-links">
-      <a href="#" class="nav-item active" data-page="page-home" onclick="switchPage('page-home', this)"><i class="fa-solid fa-house"></i><span class="nav-text">หน้าหลัก</span></a>
-      <a href="#" class="nav-item" data-page="page-report" onclick="switchPage('page-report', this)"><i class="fa-solid fa-file-lines"></i><span class="nav-text">รายงาน</span></a>
-      <a href="#" class="nav-item" data-page="page-tracking" onclick="switchPage('page-tracking', this)"><i class="fa-solid fa-shoe-prints"></i><span class="nav-text">ติดตาม</span></a>
-      <a href="#" class="nav-item" data-page="page-entry" onclick="switchPage('page-entry', this)"><i class="fa-solid fa-clipboard-user"></i><span class="nav-text">บันทึกส่งต่อ</span></a>
-      <a href="#" class="nav-item" data-page="page-guide" onclick="switchPage('page-guide', this)"><i class="fa-solid fa-book-medical"></i><span class="nav-text">คู่มือ</span></a>
-      <a href="#" class="nav-item db-link-desktop" onclick="openDatabase()"><i class="fa-solid fa-database"></i><span class="nav-text">ฐานข้อมูล</span></a>
+      <a href="#" class="nav-item active" data-page="page-home" onclick="switchPage('page-home', this)">
+        <div class="nav-item-left"><i class="fa-solid fa-table-cells-large"></i><span class="nav-text">หน้าหลัก</span></div>
+        <span class="nav-pill-count" id="nav-total-badge">0</span>
+      </a>
+      <a href="#" class="nav-item" data-page="page-report" onclick="switchPage('page-report', this)">
+        <div class="nav-item-left"><i class="fa-solid fa-file-lines"></i><span class="nav-text">รายงาน</span></div>
+      </a>
+      <a href="#" class="nav-item" data-page="page-tracking" onclick="switchPage('page-tracking', this)">
+        <div class="nav-item-left"><i class="fa-solid fa-shoe-prints"></i><span class="nav-text">ติดตาม</span></div>
+        <span class="nav-pill-count" id="nav-wait-badge" style="background:#bcb2f6;">0</span>
+      </a>
+      <a href="#" class="nav-item" data-page="page-entry" onclick="switchPage('page-entry', this)">
+        <div class="nav-item-left"><i class="fa-solid fa-clipboard-user"></i><span class="nav-text">บันทึกส่งต่อ</span></div>
+      </a>
+      <a href="#" class="nav-item" data-page="page-guide" onclick="switchPage('page-guide', this)">
+        <div class="nav-item-left"><i class="fa-solid fa-book-medical"></i><span class="nav-text">คู่มือ</span></div>
+      </a>
+    </div>
+
+    <div class="sidebar-promo-box">
+      <div class="sidebar-promo-title">Google Sheet DB</div>
+      <div class="sidebar-promo-sub">เชื่อมต่อฐานข้อมูลระบบส่งต่อดูแลต่อเนื่องแบบเรียลไทม์</div>
+      <button type="button" class="sidebar-promo-btn" onclick="openDatabase()">
+        <i class="fa-solid fa-database"></i> เปิดฐานข้อมูล
+      </button>
     </div>
   </nav>
 
+  <!-- Mobile Sticky Header -->
   <header class="mobile-header">
-    <div><i class="fa-solid fa-hand-holding-medical"></i> IPD3 HHC</div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="background:#d6f36b; color:#191a1e; width:28px; height:28px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-size:14px;"><i class="fa-solid fa-hand-holding-medical"></i></span>
+      <span>IPD3 HHC</span>
+    </div>
     <a href="#" class="db-header-btn" onclick="openDatabase()"><i class="fa-solid fa-database"></i> ฐานข้อมูล</a>
   </header>
 
   <main class="content-area">
-    <section id="page-home" class="page active card">
-      <div class="card-header"><h3><i class="fa-solid fa-chart-line"></i> Dashboard หน้าหลัก (HOME)</h3></div>
 
-      <div class="home-shortcut-grid">
-        <button type="button" class="home-menu-card" onclick="navigateTo('page-entry')">
-          <div class="home-menu-icon" style="background: #1a73e8;"><i class="fa-solid fa-clipboard-user"></i></div>
+    <!-- Top Header Bar (Desktop) -->
+    <div class="top-bar">
+      <div class="user-chip">
+        <div class="user-avatar"><i class="fa-solid fa-hospital-user"></i></div>
+        <div>
+          <div class="user-chip-title">งานพยาบาลผู้ป่วยในชาย • รพ.คอนสาร</div>
+          <div class="user-chip-sub">ระบบส่งต่อเพื่อดูแลต่อเนื่องที่บ้าน (Home Health Care)</div>
+        </div>
+      </div>
+      <div class="top-search-group">
+        <div class="search-pill">
+          <i class="fa-solid fa-magnifying-glass" style="color:#767880;"></i>
+          <input type="text" placeholder="ค้นหาชื่อผู้ป่วยด่วน..." oninput="quickSearchName(this.value)">
+        </div>
+        <button type="button" class="icon-circle-btn" title="บันทึกส่งต่อใหม่" onclick="navigateTo('page-entry')">
+          <i class="fa-solid fa-plus"></i>
+          <span class="dot-badge"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PAGE: HOME -->
+    <section id="page-home" class="page active">
+      <div class="hero-header">
+        <div>
+          <h1 class="hero-title">HHC Overview</h1>
+          <p class="hero-sub">ภาพรวมสถิติการส่งต่อผู้ป่วยและติดตามเยี่ยมบ้านเครือข่าย รพ.สต.</p>
+        </div>
+        <div class="pill-date-badge">
+          <i class="fa-regular fa-calendar"></i>
+          <span id="today-thai-label">วันนี้</span>
+        </div>
+      </div>
+
+      <!-- KPI Bento Cards -->
+      <div class="bento-kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span>ส่งต่อทั้งหมด</span>
+            <div class="kpi-icon-box"><i class="fa-solid fa-users"></i></div>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-num" id="kpi-total">0</span>
+            <span class="kpi-unit">ราย</span>
+            <span class="kpi-pill pill-lime">All</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span>รอติดตามเยี่ยม</span>
+            <div class="kpi-icon-box"><i class="fa-solid fa-clock"></i></div>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-num" id="kpi-waiting">0</span>
+            <span class="kpi-unit">ราย</span>
+            <span class="kpi-pill pill-lavender">Pending</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span>เยี่ยมติดตามแล้ว</span>
+            <div class="kpi-icon-box"><i class="fa-solid fa-circle-check"></i></div>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-num" id="kpi-visited">0</span>
+            <span class="kpi-unit">ราย</span>
+            <span class="kpi-pill pill-lime">Done</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span>Palliative / IMC</span>
+            <div class="kpi-icon-box"><i class="fa-solid fa-heart-pulse"></i></div>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-num" id="kpi-special">0</span>
+            <span class="kpi-unit">ราย</span>
+            <span class="kpi-pill pill-dark">Focus</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Menu Cards -->
+      <div class="quick-action-grid">
+        <button type="button" class="quick-btn-card" onclick="navigateTo('page-entry')">
+          <div class="q-icon" style="background:#d6f36b; color:#191a1e;"><i class="fa-solid fa-clipboard-user"></i></div>
           <div>
-            <div class="home-menu-title">บันทึกส่งต่อ</div>
-            <div class="home-menu-sub">สร้าง/แก้ไขแบบบันทึกส่งต่อผู้ป่วย</div>
+            <div class="q-title">บันทึกส่งต่อ</div>
+            <div class="q-sub">สร้างแบบบันทึกส่งต่อผู้ป่วยใหม่</div>
           </div>
         </button>
 
-        <button type="button" class="home-menu-card" onclick="navigateTo('page-report')">
-          <div class="home-menu-icon" style="background: #0f9d58;"><i class="fa-solid fa-clock-rotate-left"></i></div>
+        <button type="button" class="quick-btn-card" onclick="navigateTo('page-report')">
+          <div class="q-icon" style="background:#bcb2f6; color:#191a1e;"><i class="fa-solid fa-clock-rotate-left"></i></div>
           <div>
-            <div class="home-menu-title">ประวัติการบันทึก</div>
-            <div class="home-menu-sub">ดูรายงาน โหลด PDF/รูปภาพ และ CSV</div>
+            <div class="q-title">ประวัติการบันทึก</div>
+            <div class="q-sub">ดูรายงาน โหลด PDF / รูปภาพ</div>
           </div>
         </button>
 
-        <button type="button" class="home-menu-card" onclick="navigateTo('page-guide')">
-          <div class="home-menu-icon" style="background: #7c3aed;"><i class="fa-solid fa-book-medical"></i></div>
+        <button type="button" class="quick-btn-card" onclick="navigateTo('page-guide')">
+          <div class="q-icon" style="background:#191a1e; color:#d6f36b;"><i class="fa-solid fa-book-medical"></i></div>
           <div>
-            <div class="home-menu-title">คู่มือ</div>
-            <div class="home-menu-sub">พื้นที่ รพ.สต. และแบบประเมิน ADL/mRS/PPS</div>
+            <div class="q-title">คู่มือเยี่ยมบ้าน</div>
+            <div class="q-sub">เขต รพ.สต. & แบบประเมิน ADL/mRS/PPS</div>
           </div>
         </button>
       </div>
 
-      <div class="form-grid filter-bar" style="margin-bottom: 20px; background: #f8f9fa; padding: 15px; border-radius: 8px;">
-        <div><label>ตั้งแต่วันที่</label><input type="date" id="dash-start" class="input-modern" onchange="updateChart()"></div>
-        <div><label>ถึงวันที่</label><input type="date" id="dash-end" class="input-modern" onchange="updateChart()"></div>
-        <div><label>วิเคราะห์ข้อมูล (แยกตาม)</label>
-          <select id="chart-dim" class="input-modern" onchange="updateChart()">
-            <option value="pcu">รพ.สต. ปลายทาง</option>
-            <option value="date">จำนวนผู้ป่วย (รายวัน)</option>
-            <option value="selfcare">การช่วยเหลือตนเอง</option>
-            <option value="device">อุปกรณ์ติดตัว (Foley, NG, ฯลฯ)</option>
-            <option value="comp">ภาวะแทรกซ้อน (UTI, Bed sore, ฯลฯ)</option>
-            <option value="pal">Palliative Care</option>
-            <option value="dx">กลุ่มโรค (การวินิจฉัย)</option>
-          </select>
+      <!-- Dark Analytics Card + Filter -->
+      <div class="card-dark">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+          <div>
+            <h3 style="margin:0; font-size:18px; color:#ffffff;"><i class="fa-solid fa-chart-simple" style="color:#d6f36b;"></i> วิเคราะห์ข้อมูลผู้ป่วยส่งต่อ</h3>
+            <span style="font-size:12px; color:#9ca3af;">เลือกช่วงวันที่และมิติข้อมูลเพื่อดูแนวโน้ม</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="date" id="dash-start" class="input-modern" style="width:auto; padding:7px 12px; border-radius:999px;" onchange="updateChart()">
+            <input type="date" id="dash-end" class="input-modern" style="width:auto; padding:7px 12px; border-radius:999px;" onchange="updateChart()">
+            <select id="chart-dim" class="input-modern" style="width:auto; padding:7px 14px; border-radius:999px;" onchange="updateChart()">
+              <option value="pcu">รพ.สต. ปลายทาง</option>
+              <option value="date">จำนวนผู้ป่วย (รายวัน)</option>
+              <option value="selfcare">การช่วยเหลือตนเอง</option>
+              <option value="device">อุปกรณ์ติดตัว (Foley, NG, ฯลฯ)</option>
+              <option value="comp">ภาวะแทรกซ้อน (UTI, Bed sore, ฯลฯ)</option>
+              <option value="pal">Palliative Care</option>
+              <option value="dx">กลุ่มโรค (การวินิจฉัย)</option>
+            </select>
+            <select id="chart-type" class="input-modern" style="width:auto; padding:7px 14px; border-radius:999px;" onchange="updateChart()">
+              <option value="bar">กราฟแท่ง</option>
+              <option value="pie">กราฟวงกลม</option>
+              <option value="line">กราฟเส้น</option>
+              <option value="table">ตารางสรุปยอด</option>
+            </select>
+          </div>
         </div>
-        <div><label>ประเภทกราฟ</label>
-          <select id="chart-type" class="input-modern" onchange="updateChart()">
-            <option value="bar">กราฟแท่ง</option><option value="pie">กราฟวงกลม</option><option value="line">กราฟเส้น</option><option value="table">ตารางสรุปยอด</option>
-          </select>
-        </div>
+
+        <div class="chart-container" id="canvasWrapper" style="height:42vh; width:100%; position:relative;"><canvas id="myChart"></canvas></div>
+        <div id="tableContainer" class="table-responsive" style="display:none; max-height:42vh; overflow-y:auto; background:#ffffff; color:#191a1e; border-radius:16px; padding:12px;"></div>
       </div>
-      <div class="chart-container" id="canvasWrapper" style="height:45vh; width:100%; position:relative;"><canvas id="myChart"></canvas></div>
-      <div id="tableContainer" class="table-responsive" style="display:none; max-height:45vh; overflow-y:auto;"></div>
     </section>
 
+    <!-- PAGE: REPORT -->
     <section id="page-report" class="page card">
-      <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h3 style="margin:0;"><i class="fa-solid fa-file-medical"></i> รายงานส่งต่อผู้ป่วย / ประวัติการบันทึก</h3>
-        <div style="display:flex; gap:5px;">
-          <button class="btn btn-success" onclick="exportListCSV('report')"><i class="fa-solid fa-file-csv"></i> ส่งออกตาราง CSV ทั้งหมด</button>
-        </div>
+      <div class="card-header">
+        <h3><i class="fa-solid fa-file-medical"></i> รายงานส่งต่อผู้ป่วย / ประวัติการบันทึก</h3>
+        <button class="btn btn-success" onclick="exportListCSV('report')"><i class="fa-solid fa-file-csv"></i> ส่งออกตาราง CSV ทั้งหมด</button>
       </div>
-      <div class="form-grid filter-bar" style="margin-bottom: 15px; background: #f8f9fa; padding: 15px; border-radius: 8px;">
+      <div class="form-grid" style="margin-bottom: 16px; background: #f4f5f7; padding: 16px; border-radius: 18px;">
         <div><label>ตั้งแต่วันที่</label><input type="date" id="r-start" class="input-modern" onchange="filterData()"></div>
         <div><label>ถึงวันที่</label><input type="date" id="r-end" class="input-modern" onchange="filterData()"></div>
         <div><label>รพ.สต.</label><select id="r-pcu" class="input-modern" onchange="filterData()"><option value="">-- ทั้งหมด --</option><option value="รพ.สต.ทุ่งพระ">รพ.สต.ทุ่งพระ</option><option value="รพ.สต.โนนคูณ">รพ.สต.โนนคูณ</option><option value="รพ.สต.ห้วยยาง">รพ.สต.ห้วยยาง</option><option value="รพ.สต.ผาเบียด">รพ.สต.ผาเบียด</option><option value="รพ.สต.ทุ่งลุยลาย">รพ.สต.ทุ่งลุยลาย</option><option value="รพ.สต.หนองหญ้าโก้ง">รพ.สต.หนองหญ้าโก้ง</option><option value="รพ.สต.ดงบัง">รพ.สต.ดงบัง</option><option value="รพ.สต.ทุ่งนาเลา">รพ.สต.ทุ่งนาเลา</option><option value="รพ.สต.ดงกลาง">รพ.สต.ดงกลาง</option><option value="รพ.คอนสาร(ปฐมภูมิ)">รพ.คอนสาร(ปฐมภูมิ)</option></select></div>
@@ -272,21 +853,20 @@
       
       <div id="report-table-wrapper" class="table-responsive">
         <table class="modern-table" id="reportTable">
-          <thead><tr><th>วันที่ส่งต่อ</th><th>HN</th><th>ชื่อ-สกุล</th><th>รพ.สต. ปลายทาง</th><th style="width:300px;">จัดการเอกสาร</th></tr></thead>
+          <thead><tr><th>วันที่ส่งต่อ</th><th>HN</th><th>ชื่อ-สกุล</th><th>รพ.สต. ปลายทาง</th><th style="width:280px;">จัดการเอกสาร</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
       <div id="report-card-wrapper" class="card-view-grid" style="display:none;"></div>
     </section>
 
+    <!-- PAGE: TRACKING -->
     <section id="page-tracking" class="page card">
-      <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h3 style="margin:0;"><i class="fa-solid fa-shoe-prints"></i> ติดตามเยี่ยมบ้าน</h3>
-        <div style="display:flex; gap:5px;">
-          <button class="btn btn-success" onclick="exportListCSV('tracking')"><i class="fa-solid fa-file-csv"></i> ส่งออกตาราง CSV ทั้งหมด</button>
-        </div>
+      <div class="card-header">
+        <h3><i class="fa-solid fa-shoe-prints"></i> ติดตามเยี่ยมบ้าน</h3>
+        <button class="btn btn-success" onclick="exportListCSV('tracking')"><i class="fa-solid fa-file-csv"></i> ส่งออกตาราง CSV ทั้งหมด</button>
       </div>
-      <div class="form-grid filter-bar" style="margin-bottom: 15px; background: #f8f9fa; padding: 15px; border-radius: 8px;">
+      <div class="form-grid" style="margin-bottom: 16px; background: #f4f5f7; padding: 16px; border-radius: 18px;">
         <div><label>ตั้งแต่วันที่</label><input type="date" id="t-start" class="input-modern" onchange="filterTracking()"></div>
         <div><label>ถึงวันที่</label><input type="date" id="t-end" class="input-modern" onchange="filterTracking()"></div>
         <div><label>รพ.สต.</label><select id="t-pcu" class="input-modern" onchange="filterTracking()"><option value="">-- ทั้งหมด --</option><option value="รพ.สต.ทุ่งพระ">รพ.สต.ทุ่งพระ</option><option value="รพ.สต.โนนคูณ">รพ.สต.โนนคูณ</option><option value="รพ.สต.ห้วยยาง">รพ.สต.ห้วยยาง</option><option value="รพ.สต.ผาเบียด">รพ.สต.ผาเบียด</option><option value="รพ.สต.ทุ่งลุยลาย">รพ.สต.ทุ่งลุยลาย</option><option value="รพ.สต.หนองหญ้าโก้ง">รพ.สต.หนองหญ้าโก้ง</option><option value="รพ.สต.ดงบัง">รพ.สต.ดงบัง</option><option value="รพ.สต.ทุ่งนาเลา">รพ.สต.ทุ่งนาเลา</option><option value="รพ.สต.ดงกลาง">รพ.สต.ดงกลาง</option><option value="รพ.คอนสาร(ปฐมภูมิ)">รพ.คอนสาร(ปฐมภูมิ)</option></select></div>
@@ -296,9 +876,10 @@
       <div id="trackingContainer" class="card-view-grid"></div>
     </section>
 
+    <!-- PAGE: ENTRY FORM -->
     <section id="page-entry" class="page card">
-      <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 id="entry-title" style="margin:0;"><i class="fa-solid fa-clipboard-user"></i> แบบบันทึกการส่งต่อ (รพ.คอนสาร)</h3>
+      <div class="card-header">
+        <h3 id="entry-title"><i class="fa-solid fa-clipboard-user"></i> แบบบันทึกการส่งต่อ (รพ.คอนสาร)</h3>
         <button type="button" id="btn-cancel-edit" class="btn btn-outline" style="display:none;" onclick="cancelEditMode()">ยกเลิกการแก้ไข</button>
       </div>
       
@@ -318,26 +899,20 @@
           <div class="form-group full-width">
             <label>เบอร์โทรศัพท์ (ใส่เฉพาะตัวเลข 9-10 หลัก)</label>
             <div class="phone-grid-3">
-              <div>
-                <input type="tel" id="f_phone1" class="input-modern" placeholder="เบอร์โทร 1 (08xxxxxxxx)" pattern="[0-9]{9,10}" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
-              </div>
-              <div>
-                <input type="tel" id="f_phone2" class="input-modern" placeholder="เบอร์โทร 2 (ถ้ามี)" pattern="[0-9]{9,10}" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
-              </div>
-              <div>
-                <input type="tel" id="f_phone3" class="input-modern" placeholder="เบอร์โทร 3 (ถ้ามี)" pattern="[0-9]{9,10}" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
-              </div>
+              <div><input type="tel" id="f_phone1" class="input-modern" placeholder="เบอร์โทร 1 (08xxxxxxxx)" pattern="[0-9]{9,10}" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');"></div>
+              <div><input type="tel" id="f_phone2" class="input-modern" placeholder="เบอร์โทร 2 (ถ้ามี)" pattern="[0-9]{9,10}" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');"></div>
+              <div><input type="tel" id="f_phone3" class="input-modern" placeholder="เบอร์โทร 3 (ถ้ามี)" pattern="[0-9]{9,10}" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');"></div>
             </div>
           </div>
           <div class="form-group"><label>สิทธิการรักษา</label>
             <select id="f_right" class="input-modern" onchange="toggleRightOther()">
               <option value="">-- เลือกสิทธิ --</option><option value="ประกันสุขภาพถ้วนหน้า (UC)">ประกันสุขภาพถ้วนหน้า (UC)</option><option value="ประกันสังคมโรงพยาบาลชัยภูมิ">ประกันสังคมโรงพยาบาลชัยภูมิ</option><option value="ประกันสังคมนอกเขต">ประกันสังคมนอกเขต</option><option value="เบิกตรงกลมบัญชีกลาง (ข้าราชการ)">เบิกตรงกลมบัญชีกลาง (ข้าราชการ)</option><option value="ข้าราชการท้องถิ่น">ข้าราชการท้องถิ่น</option><option value="เบิกต้นสังกัด">เบิกต้นสังกัด</option><option value="ชำระเงินเอง">ชำระเงินเอง</option><option value="พรบ.หลักฐานครบ">พรบ.หลักฐานครบ</option><option value="ชาวต่างชาติขึ้นทะเบียน">ชาวต่างชาติขึ้นทะเบียน</option><option value="ชาวต่างชาติ (ชำระเงิน)">ชาวต่างชาติ (ชำระเงิน)</option><option value="อื่นๆ">อื่นๆ</option>
             </select>
-            <input type="text" id="f_right_other" class="input-modern" placeholder="ระบุสิทธิอื่นๆ..." style="display:none; margin-top:5px;">
+            <input type="text" id="f_right_other" class="input-modern" placeholder="ระบุสิทธิอื่นๆ..." style="display:none; margin-top:6px;">
           </div>
           <div class="form-group full-width"><label>การวินิจฉัยโรค</label><input type="text" id="f_dx" class="input-modern" required></div>
-          <div class="form-group"><label style="color:#d32f2f; font-weight:bold;">Palliative Care</label><select id="f_palliative" class="input-modern" style="border:1px solid #ef9a9a; background:#ffebee;"><option value="ไม่ใช่">ไม่ใช่</option><option value="ใช่">ใช่</option></select></div>
-          <div class="form-group"><label style="color:#d32f2f; font-weight:bold;">IMC</label><select id="f_imc" class="input-modern" style="border:1px solid #ef9a9a; background:#ffebee;"><option value="ไม่ใช่">ไม่ใช่</option><option value="ใช่">ใช่</option></select></div>
+          <div class="form-group"><label style="color:#92400e; font-weight:700;">Palliative Care</label><select id="f_palliative" class="input-modern" style="border:1.5px solid #f59e0b; background:#fffbeb;"><option value="ไม่ใช่">ไม่ใช่</option><option value="ใช่">ใช่</option></select></div>
+          <div class="form-group"><label style="color:#9a3412; font-weight:700;">IMC</label><select id="f_imc" class="input-modern" style="border:1.5px solid #fb923c; background:#fff7ed;"><option value="ไม่ใช่">ไม่ใช่</option><option value="ใช่">ใช่</option></select></div>
           <div class="form-group"><label>วันที่เข้ารับการรักษา</label><input type="date" id="f_admit_date" class="input-modern"></div>
           <div class="form-group"><label>วันนัด</label><input type="date" id="f_appt_date" class="input-modern"></div>
           <div class="form-group"><label>สถานที่นัด</label><input type="text" id="f_appt_place" class="input-modern"></div>
@@ -367,21 +942,21 @@
         <div class="section-title">3. ปัญหา / กิจกรรมการพยาบาล / คำแนะนำ</div>
         <div class="form-grid">
           <div class="card-bg-light">
-            <label style="color:#1a73e8; font-weight:bold;">ปัญหาและความต้องการก่อนจำหน่าย</label>
-            <div style="margin-top:10px;"><label>1.ช่วยเหลือตนเอง:</label><div class="checkbox-group"><label><input type="radio" name="f_selfcare" value="ได้ดี"> ได้ดี</label><label><input type="radio" name="f_selfcare" value="ได้น้อย"> ได้น้อย</label><label><input type="radio" name="f_selfcare" value="ไม่ได้"> ไม่ได้</label></div><input type="text" id="f_motor" class="input-modern" placeholder="Motor power..." style="margin-top:5px;"></div>
+            <label style="color:#191a1e; font-weight:700; font-size:15px;">ปัญหาและความต้องการก่อนจำหน่าย</label>
+            <div style="margin-top:10px;"><label>1.ช่วยเหลือตนเอง:</label><div class="checkbox-group"><label><input type="radio" name="f_selfcare" value="ได้ดี"> ได้ดี</label><label><input type="radio" name="f_selfcare" value="ได้น้อย"> ได้น้อย</label><label><input type="radio" name="f_selfcare" value="ไม่ได้"> ไม่ได้</label></div><input type="text" id="f_motor" class="input-modern" placeholder="Motor power..." style="margin-top:6px;"></div>
             <div style="margin-top:10px;"><label>2.อุปกรณ์ที่ติดตัว:</label><div class="checkbox-group"><label><input type="checkbox" id="c_dev_foley"> Foley's cath</label> <label><input type="checkbox" id="c_dev_ng"> NG Tube</label><br><label><input type="checkbox" id="c_dev_colo"> colostomy</label> <label><input type="checkbox" id="c_dev_tt"> TT tube</label><br><label><input type="checkbox" id="c_dev_wound"> มีแผล</label> <label><input type="checkbox" id="c_dev_other"> อื่นๆ</label><input type="text" id="f_dev_other_txt" class="input-modern" placeholder="ระบุ..." style="display:none; margin-top:5px;"></div></div>
-            <div style="margin-top:10px;"><label>3.ภาวะแทรกซ้อน:</label><div class="checkbox-group"><label><input type="checkbox" id="c_comp_uti"> UTI</label> <label><input type="checkbox" id="c_comp_bed"> Bed sore</label> <label><input type="checkbox" id="c_comp_pneu"> pneumonia</label></div><input type="text" id="f_comp_other_txt" class="input-modern" placeholder="อื่นๆ ระบุ..." style="margin-top:5px;"></div>
-            <div style="margin-top:10px;"><label>4.สภาพจิตใจ:</label><div class="checkbox-group"><label><input type="radio" name="f_mental" value="ไม่มี"> ไม่มี</label><label><input type="radio" name="f_mental" value="มีปัญหา"> มีปัญหา</label></div><input type="text" id="f_mental_txt" class="input-modern" placeholder="ระบุปัญหาจิตใจ..." style="margin-top:5px;"></div>
-            <div style="margin-top:10px;"><label>5.ปัญหาอื่นๆ:</label><div class="checkbox-group" style="display:grid; grid-template-columns:1fr 1fr;"><label><input type="checkbox" id="c_p_disease"> รับรู้ภาวะโรค</label> <label><input type="checkbox" id="c_p_eat"> รับประทานอาหาร</label><label><input type="checkbox" id="c_p_med"> การใช้ยา</label> <label><input type="checkbox" id="c_p_ex"> ออกกำลังกาย</label><label><input type="checkbox" id="c_p_pt"> กายภาพบำบัด</label> <label><input type="checkbox" id="c_p_obs"> สังเกตอาการ</label><label><input type="checkbox" id="c_p_appt"> มาตรวจตามนัด</label> <label><input type="checkbox" id="c_p_daily"> ดูแลกิจวัตร</label></div><input type="text" id="f_p_other_txt" class="input-modern" placeholder="อื่นๆระบุ..." style="margin-top:5px;"></div>
+            <div style="margin-top:10px;"><label>3.ภาวะแทรกซ้อน:</label><div class="checkbox-group"><label><input type="checkbox" id="c_comp_uti"> UTI</label> <label><input type="checkbox" id="c_comp_bed"> Bed sore</label> <label><input type="checkbox" id="c_comp_pneu"> pneumonia</label></div><input type="text" id="f_comp_other_txt" class="input-modern" placeholder="อื่นๆ ระบุ..." style="margin-top:6px;"></div>
+            <div style="margin-top:10px;"><label>4.สภาพจิตใจ:</label><div class="checkbox-group"><label><input type="radio" name="f_mental" value="ไม่มี"> ไม่มี</label><label><input type="radio" name="f_mental" value="มีปัญหา"> มีปัญหา</label></div><input type="text" id="f_mental_txt" class="input-modern" placeholder="ระบุปัญหาจิตใจ..." style="margin-top:6px;"></div>
+            <div style="margin-top:10px;"><label>5.ปัญหาอื่นๆ:</label><div class="checkbox-group" style="display:grid; grid-template-columns:1fr 1fr;"><label><input type="checkbox" id="c_p_disease"> รับรู้ภาวะโรค</label> <label><input type="checkbox" id="c_p_eat"> รับประทานอาหาร</label><label><input type="checkbox" id="c_p_med"> การใช้ยา</label> <label><input type="checkbox" id="c_p_ex"> ออกกำลังกาย</label><label><input type="checkbox" id="c_p_pt"> กายภาพบำบัด</label> <label><input type="checkbox" id="c_p_obs"> สังเกตอาการ</label><label><input type="checkbox" id="c_p_appt"> มาตรวจตามนัด</label> <label><input type="checkbox" id="c_p_daily"> ดูแลกิจวัตร</label></div><input type="text" id="f_p_other_txt" class="input-modern" placeholder="อื่นๆระบุ..." style="margin-top:6px;"></div>
             
-            <div style="margin-top:15px; padding: 15px; border: 2px solid #ffcdd2; border-radius: 8px; background: #fff;">
-              <label style="display:flex; align-items:center; gap:5px; font-weight:bold; color:#d32f2f;">
-                <input type="checkbox" id="c_wound_care_cont" style="width: 1.2rem; height: 1.2rem;"> การดูแลแผลต่อเนื่อง (ระบุแผล)
+            <div style="margin-top:15px; padding: 14px; border: 1.5px solid #fda4af; border-radius: 14px; background: #fff;">
+              <label style="display:flex; align-items:center; gap:6px; font-weight:700; color:#be123c;">
+                <input type="checkbox" id="c_wound_care_cont" style="width: 1.15rem; height: 1.15rem;"> การดูแลแผลต่อเนื่อง (ระบุแผล)
               </label>
-              <input type="text" id="f_wound_care_txt" class="input-modern" placeholder="ระบุรายละเอียดแผล..." style="margin-top:5px;">
+              <input type="text" id="f_wound_care_txt" class="input-modern" placeholder="ระบุรายละเอียดแผล..." style="margin-top:6px;">
               
-              <div style="margin-top:10px; padding-left:25px;">
-                <label style="font-weight:bold; color:#333;">ชุดทำแผล</label>
+              <div style="margin-top:10px;">
+                <label style="font-weight:700; color:#333;">ชุดทำแผล</label>
                 <div class="checkbox-group" style="display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:5px;">
                   <label><input type="radio" name="f_dressing_kit" value="ไม่ต้องการ" checked> ไม่ต้องการ</label>
                   <label><input type="radio" name="f_dressing_kit" value="ต้องการ"> ต้องการ (จำนวน)</label>
@@ -397,28 +972,29 @@
           </div>
 
           <div class="card-bg-light">
-            <label style="color:#1a73e8; font-weight:bold;">ให้ความรู้และคำแนะนำเกี่ยวกับ</label>
+            <label style="color:#191a1e; font-weight:700; font-size:15px;">ให้ความรู้และคำแนะนำเกี่ยวกับ</label>
             <div class="checkbox-group" style="display:flex; flex-direction:column; gap:8px;">
               <label><input type="checkbox" id="c_a_patho"> พยาธิสภาพของโรค</label><label><input type="checkbox" id="c_a_clean"> การดูแลความสะอาดร่างกาย</label><label><input type="checkbox" id="c_a_turn"> การพลิกตะแคงตัว ทุก 2 ชั่วโมง</label><label><input type="checkbox" id="c_a_tube"> การดูแลFoley's cath, NG Tube, TT-tube</label><label><input type="checkbox" id="c_a_wound"> การดูแลแผล</label><label><input type="checkbox" id="c_a_pt"> คำแนะนำการทำกายภาพบำบัด</label><label><input type="checkbox" id="c_a_eattxt"> การรับประทานอาหารตามแผนการรักษาของแพทย์</label><label><input type="checkbox" id="c_a_water"> การดื่มน้ำมากๆ</label><label><input type="checkbox" id="c_a_veg"> การรับประทานอาหารผักและผลไม้</label><label><input type="checkbox" id="c_a_smoke"> การงดสูบบุหรี่และดื่มสุรา</label><label><input type="checkbox" id="c_a_diet"> การรับประทานอาหารเฉพาะโรค</label><label><input type="checkbox" id="c_a_blend"> การฝึกการทำอาหารปั่น</label><label><input type="checkbox" id="c_a_mind"> การดูแลสภาพจิตใจ</label><label><input type="checkbox" id="c_a_sup"> การ Support จิตใจ</label><label><input type="checkbox" id="c_a_appt"> การมาตรวจตามนัด</label>
             </div>
           </div>
 
-          <div class="form-group full-width" style="display:flex; gap:10px; align-items:flex-end; margin-top:15px; flex-wrap:wrap;">
+          <div class="form-group full-width" style="display:flex; gap:10px; align-items:flex-end; margin-top:10px; flex-wrap:wrap;">
             <div style="flex:1; min-width:150px;"><label>ผู้บันทึก (พยาบาลที่ส่งต่อ)</label><select id="f_nurse_name" class="input-modern" required><option value="">-- รอโหลดข้อมูล --</option></select></div>
             <div style="flex:1; min-width:150px;"><label>ตำแหน่ง</label><select id="f_nurse_pos" class="input-modern"><option value="">-- รอโหลดข้อมูล --</option></select></div>
             <button type="button" class="btn btn-outline" style="height:42px;" onclick="openSettingsModal()"><i class="fa-solid fa-gear"></i> ตั้งค่า</button>
           </div>
         </div>
-        <button type="submit" id="btn-main-submit" class="btn btn-primary btn-submit" style="font-size:18px; padding:15px; margin-top:20px;">
+        <button type="submit" id="btn-main-submit" class="btn btn-primary" style="font-size:16px; padding:15px; margin-top:20px;">
           <i class="fa-solid fa-download"></i> บันทึกข้อมูลและดาวน์โหลดรูปภาพทันที
         </button>
       </form>
     </section>
 
+    <!-- PAGE: GUIDE -->
     <section id="page-guide" class="page">
-      <div style="text-align:center; margin-bottom: 25px;">
-        <h2 style="color:#047857; font-size:26px; margin-bottom:5px;">คู่มือเยี่ยมบ้าน (Home Visit Guide)</h2>
-        <p style="color:#4b5563; font-size:15px;">ข้อมูลพื้นที่ รพ.สต. และแบบประเมินผู้ป่วย (ADL, mRS, PPS)</p>
+      <div style="text-align:center; margin-bottom: 20px;">
+        <h2 style="color:#191a1e; font-size:24px; margin-bottom:4px;">คู่มือเยี่ยมบ้าน (Home Visit Guide)</h2>
+        <p style="color:#767880; font-size:14px; margin:0;">ข้อมูลพื้นที่ รพ.สต. และแบบประเมินผู้ป่วย (ADL, mRS, PPS)</p>
       </div>
 
       <div class="guide-tabs">
@@ -428,229 +1004,198 @@
         <button class="g-tab" id="g-btn-pps" onclick="showGuideTab('pps')">PPS Score</button>
       </div>
 
-      <div id="g-content-area" class="g-content active card" style="background: linear-gradient(180deg, #eff6ff, #fff); border-color: #bfdbfe;">
-        <h3 style="color:#1e3a8a; text-align:center; margin-bottom:30px;">ข้อมูลแบ่งเขตพื้นที่รับผิดชอบ</h3>
+      <div id="g-content-area" class="g-content active card">
+        <h3 style="color:#191a1e; text-align:center; margin-bottom:20px;">ข้อมูลแบ่งเขตพื้นที่รับผิดชอบ</h3>
         <div class="form-grid">
-          <div class="g-card-item" style="border-left: 5px solid #2563eb;">
-            <div style="background:#2563eb; color:white; padding:5px 15px; border-radius:20px; display:inline-block; font-weight:bold; margin-bottom:15px;">ตำบลทุ่งลุยลาย</div>
-            <div style="background:#fefce8; padding:15px; border-radius:12px; margin-bottom:10px; border:1px solid #fef08a;">
-              <div style="font-weight:bold; color:#1e40af; font-size:16px;">รพ.สต. หนองหญ้าโก้ง</div>
-              <div style="color:#2563eb; font-weight:500;">หมู่ที่ 3, 4, 5, 7</div>
+          <div class="g-card-item" style="border-left: 5px solid #191a1e;">
+            <div style="background:#191a1e; color:#d6f36b; padding:5px 15px; border-radius:999px; display:inline-block; font-weight:700; margin-bottom:14px;">ตำบลทุ่งลุยลาย</div>
+            <div style="background:#f7f8fa; padding:14px; border-radius:14px; margin-bottom:10px;">
+              <div style="font-weight:700; color:#191a1e; font-size:15px;">รพ.สต. หนองหญ้าโก้ง</div>
+              <div style="color:#5b21b6; font-weight:600;">หมู่ที่ 3, 4, 5, 7</div>
             </div>
-            <div style="background:#fefce8; padding:15px; border-radius:12px; border:1px solid #fef08a;">
-              <div style="font-weight:bold; color:#1e40af; font-size:16px;">รพ.สต. ทุ่งลุยลาย</div>
-              <div style="color:#2563eb; font-weight:500;">หมู่ที่ 1, 2, 6</div>
+            <div style="background:#f7f8fa; padding:14px; border-radius:14px;">
+              <div style="font-weight:700; color:#191a1e; font-size:15px;">รพ.สต. ทุ่งลุยลาย</div>
+              <div style="color:#5b21b6; font-weight:600;">หมู่ที่ 1, 2, 6</div>
             </div>
           </div>
-          <div class="g-card-item" style="border-left: 5px solid #2563eb;">
-            <div style="background:#2563eb; color:white; padding:5px 15px; border-radius:20px; display:inline-block; font-weight:bold; margin-bottom:15px;">ตำบลห้วยยาง</div>
-            <div style="background:#fefce8; padding:15px; border-radius:12px; margin-bottom:10px; border:1px solid #fef08a;">
-              <div style="font-weight:bold; color:#1e40af; font-size:16px;">รพ.สต. ห้วยยาง</div>
-              <div style="color:#2563eb; font-weight:500;">หมู่ที่ 4, 5, 6, 7, 8, 9, 10, 13, 16, 17, 18</div>
+          <div class="g-card-item" style="border-left: 5px solid #bcb2f6;">
+            <div style="background:#bcb2f6; color:#191a1e; padding:5px 15px; border-radius:999px; display:inline-block; font-weight:700; margin-bottom:14px;">ตำบลห้วยยาง</div>
+            <div style="background:#f7f8fa; padding:14px; border-radius:14px; margin-bottom:10px;">
+              <div style="font-weight:700; color:#191a1e; font-size:15px;">รพ.สต. ห้วยยาง</div>
+              <div style="color:#5b21b6; font-weight:600;">หมู่ที่ 4, 5, 6, 7, 8, 9, 10, 13, 16, 17, 18</div>
             </div>
-            <div style="background:#fefce8; padding:15px; border-radius:12px; border:1px solid #fef08a;">
-              <div style="font-weight:bold; color:#1e40af; font-size:16px;">รพ.สต. ผาเบียด</div>
-              <div style="color:#2563eb; font-weight:500;">หมู่ที่ 1, 2, 3, 11, 12, 14, 15, 19</div>
+            <div style="background:#f7f8fa; padding:14px; border-radius:14px;">
+              <div style="font-weight:700; color:#191a1e; font-size:15px;">รพ.สต. ผาเบียด</div>
+              <div style="color:#5b21b6; font-weight:600;">หมู่ที่ 1, 2, 3, 11, 12, 14, 15, 19</div>
             </div>
           </div>
         </div>
       </div>
 
       <div id="g-content-adl" class="g-content card" style="padding:0; overflow:hidden;">
-        <div style="background:#059669; color:white; padding:20px; text-align:center;">
-          <h2 style="margin:0; font-size:22px;">Barthel ADL Index</h2>
-          <p style="margin:5px 0 0 0; opacity:0.9;">แบบประเมินความสามารถในการประกอบกิจวัตรประจำวัน</p>
+        <div style="background:#191a1e; color:#ffffff; padding:20px; text-align:center;">
+          <h2 style="margin:0; font-size:20px; color:#d6f36b;">Barthel ADL Index</h2>
+          <p style="margin:5px 0 0 0; opacity:0.8; font-size:13px;">แบบประเมินความสามารถในการประกอบกิจวัตรประจำวัน</p>
         </div>
-        <div style="padding:25px;">
+        <div style="padding:22px;">
           <form id="adl-form" class="form-grid">
-            <div class="g-card-item" style="background:#ecfdf5; border-color:#a7f3d0;">
-              <h3 style="color:#065f46; margin-top:0; border-bottom:1px solid #a7f3d0; padding-bottom:10px;">1. รับประทานอาหาร (Feeding)</h3>
-              <label style="margin-top:10px;"><input type="radio" name="adl1" value="0" class="radio-custom" onchange="calcADL()"> <span style="color:#dc2626; font-weight:bold;">0</span> = ทำไม่ได้ / ต้องป้อน</label>
-              <label><input type="radio" name="adl1" value="1" class="radio-custom" onchange="calcADL()"> <span style="color:#d97706; font-weight:bold;">1</span> = ต้องการคนช่วย (เช่น ตักอาหาร)</label>
-              <label><input type="radio" name="adl1" value="2" class="radio-custom" onchange="calcADL()"> <span style="color:#16a34a; font-weight:bold;">2</span> = ทำได้เองปกติ</label>
+            <div class="g-card-item"><h3 style="margin-top:0;">1. รับประทานอาหาร (Feeding)</h3>
+              <label><input type="radio" name="adl1" value="0" class="radio-custom" onchange="calcADL()"> <b>0</b> = ทำไม่ได้ / ต้องป้อน</label>
+              <label><input type="radio" name="adl1" value="1" class="radio-custom" onchange="calcADL()"> <b>1</b> = ต้องการคนช่วย (เช่น ตักอาหาร)</label>
+              <label><input type="radio" name="adl1" value="2" class="radio-custom" onchange="calcADL()"> <b>2</b> = ทำได้เองปกติ</label>
             </div>
-            <div class="g-card-item" style="background:#ecfdf5; border-color:#a7f3d0;">
-              <h3 style="color:#065f46; margin-top:0; border-bottom:1px solid #a7f3d0; padding-bottom:10px;">2. ล้างหน้า หวีผม แปรงฟัน (Grooming)</h3>
-              <label style="margin-top:10px;"><input type="radio" name="adl2" value="0" class="radio-custom" onchange="calcADL()"> <span style="color:#dc2626; font-weight:bold;">0</span> = ต้องการคนช่วย</label>
-              <label><input type="radio" name="adl2" value="1" class="radio-custom" onchange="calcADL()"> <span style="color:#16a34a; font-weight:bold;">1</span> = ทำได้เอง</label>
+            <div class="g-card-item"><h3 style="margin-top:0;">2. ล้างหน้า หวีผม แปรงฟัน (Grooming)</h3>
+              <label><input type="radio" name="adl2" value="0" class="radio-custom" onchange="calcADL()"> <b>0</b> = ต้องการคนช่วย</label>
+              <label><input type="radio" name="adl2" value="1" class="radio-custom" onchange="calcADL()"> <b>1</b> = ทำได้เอง</label>
             </div>
-            <div class="g-card-item" style="background:#ecfdf5; border-color:#a7f3d0;">
-              <h3 style="color:#065f46; margin-top:0; border-bottom:1px solid #a7f3d0; padding-bottom:10px;">3. สวมใส่เสื้อผ้า (Dressing)</h3>
-              <label style="margin-top:10px;"><input type="radio" name="adl3" value="0" class="radio-custom" onchange="calcADL()"> <span style="color:#dc2626; font-weight:bold;">0</span> = ทำไม่ได้</label>
-              <label><input type="radio" name="adl3" value="1" class="radio-custom" onchange="calcADL()"> <span style="color:#d97706; font-weight:bold;">1</span> = ต้องการคนช่วยบ้าง</label>
-              <label><input type="radio" name="adl3" value="2" class="radio-custom" onchange="calcADL()"> <span style="color:#16a34a; font-weight:bold;">2</span> = ทำได้เองทั้งหมด</label>
+            <div class="g-card-item"><h3 style="margin-top:0;">3. สวมใส่เสื้อผ้า (Dressing)</h3>
+              <label><input type="radio" name="adl3" value="0" class="radio-custom" onchange="calcADL()"> <b>0</b> = ทำไม่ได้</label>
+              <label><input type="radio" name="adl3" value="1" class="radio-custom" onchange="calcADL()"> <b>1</b> = ต้องการคนช่วยบ้าง</label>
+              <label><input type="radio" name="adl3" value="2" class="radio-custom" onchange="calcADL()"> <b>2</b> = ทำได้เองทั้งหมด</label>
             </div>
-            <div class="g-card-item" style="background:#ecfdf5; border-color:#a7f3d0;">
-              <h3 style="color:#065f46; margin-top:0; border-bottom:1px solid #a7f3d0; padding-bottom:10px;">4. อาบน้ำ (Bathing)</h3>
-              <label style="margin-top:10px;"><input type="radio" name="adl4" value="0" class="radio-custom" onchange="calcADL()"> <span style="color:#dc2626; font-weight:bold;">0</span> = ต้องมีคนช่วย</label>
-              <label><input type="radio" name="adl4" value="1" class="radio-custom" onchange="calcADL()"> <span style="color:#16a34a; font-weight:bold;">1</span> = อาบน้ำเองได้</label>
+            <div class="g-card-item"><h3 style="margin-top:0;">4. อาบน้ำ (Bathing)</h3>
+              <label><input type="radio" name="adl4" value="0" class="radio-custom" onchange="calcADL()"> <b>0</b> = ต้องมีคนช่วย</label>
+              <label><input type="radio" name="adl4" value="1" class="radio-custom" onchange="calcADL()"> <b>1</b> = อาบน้ำเองได้</label>
             </div>
-            <div class="g-card-item" style="background:#ecfdf5; border-color:#a7f3d0;">
-              <h3 style="color:#065f46; margin-top:0; border-bottom:1px solid #a7f3d0; padding-bottom:10px;">5. การเคลื่อนย้าย (Transfers)</h3>
-              <label style="margin-top:10px;"><input type="radio" name="adl5" value="0" class="radio-custom" onchange="calcADL()"> <span style="color:#dc2626; font-weight:bold;">0</span> = ทำไม่ได้ / เคลื่อนย้ายไม่ได้</label>
-              <label><input type="radio" name="adl5" value="1" class="radio-custom" onchange="calcADL()"> <span style="color:#f97316; font-weight:bold;">1</span> = ต้องใช้คนช่วย 2 คนพยุง</label>
-              <label><input type="radio" name="adl5" value="2" class="radio-custom" onchange="calcADL()"> <span style="color:#d97706; font-weight:bold;">2</span> = ต้องการคนช่วยพยุง 1 คน</label>
-              <label><input type="radio" name="adl5" value="3" class="radio-custom" onchange="calcADL()"> <span style="color:#16a34a; font-weight:bold;">3</span> = ทำได้เอง</label>
+            <div class="g-card-item"><h3 style="margin-top:0;">5. การเคลื่อนย้าย (Transfers)</h3>
+              <label><input type="radio" name="adl5" value="0" class="radio-custom" onchange="calcADL()"> <b>0</b> = ทำไม่ได้ / เคลื่อนย้ายไม่ได้</label>
+              <label><input type="radio" name="adl5" value="1" class="radio-custom" onchange="calcADL()"> <b>1</b> = ต้องใช้คนช่วย 2 คนพยุง</label>
+              <label><input type="radio" name="adl5" value="2" class="radio-custom" onchange="calcADL()"> <b>2</b> = ต้องการคนช่วยพยุง 1 คน</label>
+              <label><input type="radio" name="adl5" value="3" class="radio-custom" onchange="calcADL()"> <b>3</b> = ทำได้เอง</label>
             </div>
-            <div class="g-card-item" style="background:#ecfdf5; border-color:#a7f3d0;">
-              <h3 style="color:#065f46; margin-top:0; border-bottom:1px solid #a7f3d0; padding-bottom:10px;">6. การเดิน (Mobility)</h3>
-              <label style="margin-top:10px;"><input type="radio" name="adl6" value="0" class="radio-custom" onchange="calcADL()"> <span style="color:#dc2626; font-weight:bold;">0</span> = เดินไม่ได้ / เข็นรถเองไม่ได้</label>
-              <label><input type="radio" name="adl6" value="1" class="radio-custom" onchange="calcADL()"> <span style="color:#f97316; font-weight:bold;">1</span> = ใช้รถเข็นและเข็นเองได้</label>
-              <label><input type="radio" name="adl6" value="2" class="radio-custom" onchange="calcADL()"> <span style="color:#d97706; font-weight:bold;">2</span> = เดินได้โดยต้องมีคนพยุง 1 คน</label>
-              <label><input type="radio" name="adl6" value="3" class="radio-custom" onchange="calcADL()"> <span style="color:#16a34a; font-weight:bold;">3</span> = เดินได้เอง</label>
+            <div class="g-card-item"><h3 style="margin-top:0;">6. การเดิน (Mobility)</h3>
+              <label><input type="radio" name="adl6" value="0" class="radio-custom" onchange="calcADL()"> <b>0</b> = เดินไม่ได้ / เข็นรถเองไม่ได้</label>
+              <label><input type="radio" name="adl6" value="1" class="radio-custom" onchange="calcADL()"> <b>1</b> = ใช้รถเข็นและเข็นเองได้</label>
+              <label><input type="radio" name="adl6" value="2" class="radio-custom" onchange="calcADL()"> <b>2</b> = เดินได้โดยต้องมีคนพยุง 1 คน</label>
+              <label><input type="radio" name="adl6" value="3" class="radio-custom" onchange="calcADL()"> <b>3</b> = เดินได้เอง</label>
             </div>
-            <div class="g-card-item" style="background:#ecfdf5; border-color:#a7f3d0;">
-              <h3 style="color:#065f46; margin-top:0; border-bottom:1px solid #a7f3d0; padding-bottom:10px;">7. การใช้ห้องน้ำ (Toilet use)</h3>
-              <label style="margin-top:10px;"><input type="radio" name="adl7" value="0" class="radio-custom" onchange="calcADL()"> <span style="color:#dc2626; font-weight:bold;">0</span> = ทำไม่ได้ / เช็ดตัวไม่ถึง</label>
-              <label><input type="radio" name="adl7" value="1" class="radio-custom" onchange="calcADL()"> <span style="color:#d97706; font-weight:bold;">1</span> = ทำได้บ้าง ต้องมีคนช่วย</label>
-              <label><input type="radio" name="adl7" value="2" class="radio-custom" onchange="calcADL()"> <span style="color:#16a34a; font-weight:bold;">2</span> = ทำได้เองทั้งหมด</label>
+            <div class="g-card-item"><h3 style="margin-top:0;">7. การใช้ห้องน้ำ (Toilet use)</h3>
+              <label><input type="radio" name="adl7" value="0" class="radio-custom" onchange="calcADL()"> <b>0</b> = ทำไม่ได้ / เช็ดตัวไม่ถึง</label>
+              <label><input type="radio" name="adl7" value="1" class="radio-custom" onchange="calcADL()"> <b>1</b> = ทำได้บ้าง ต้องมีคนช่วย</label>
+              <label><input type="radio" name="adl7" value="2" class="radio-custom" onchange="calcADL()"> <b>2</b> = ทำได้เองทั้งหมด</label>
             </div>
-            <div class="g-card-item" style="background:#ecfdf5; border-color:#a7f3d0;">
-              <h3 style="color:#065f46; margin-top:0; border-bottom:1px solid #a7f3d0; padding-bottom:10px;">8. การขึ้นลงบันได (Stairs)</h3>
-              <label style="margin-top:10px;"><input type="radio" name="adl8" value="0" class="radio-custom" onchange="calcADL()"> <span style="color:#dc2626; font-weight:bold;">0</span> = ทำไม่ได้</label>
-              <label><input type="radio" name="adl8" value="1" class="radio-custom" onchange="calcADL()"> <span style="color:#d97706; font-weight:bold;">1</span> = ต้องการคนช่วยพยุง</label>
-              <label><input type="radio" name="adl8" value="2" class="radio-custom" onchange="calcADL()"> <span style="color:#16a34a; font-weight:bold;">2</span> = ขึ้นลงได้เอง</label>
+            <div class="g-card-item"><h3 style="margin-top:0;">8. การขึ้นลงบันได (Stairs)</h3>
+              <label><input type="radio" name="adl8" value="0" class="radio-custom" onchange="calcADL()"> <b>0</b> = ทำไม่ได้</label>
+              <label><input type="radio" name="adl8" value="1" class="radio-custom" onchange="calcADL()"> <b>1</b> = ต้องการคนช่วยพยุง</label>
+              <label><input type="radio" name="adl8" value="2" class="radio-custom" onchange="calcADL()"> <b>2</b> = ขึ้นลงได้เอง</label>
             </div>
-            <div class="g-card-item" style="background:#ecfdf5; border-color:#a7f3d0;">
-              <h3 style="color:#065f46; margin-top:0; border-bottom:1px solid #a7f3d0; padding-bottom:10px;">9. การกลั้นปัสสาวะ (Bladder)</h3>
-              <label style="margin-top:10px;"><input type="radio" name="adl9" value="0" class="radio-custom" onchange="calcADL()"> <span style="color:#dc2626; font-weight:bold;">0</span> = กลั้นไม่ได้เลย</label>
-              <label><input type="radio" name="adl9" value="1" class="radio-custom" onchange="calcADL()"> <span style="color:#d97706; font-weight:bold;">1</span> = กลั้นไม่ได้บางครั้ง</label>
-              <label><input type="radio" name="adl9" value="2" class="radio-custom" onchange="calcADL()"> <span style="color:#16a34a; font-weight:bold;">2</span> = กลั้นได้ปกติ</label>
+            <div class="g-card-item"><h3 style="margin-top:0;">9. การกลั้นปัสสาวะ (Bladder)</h3>
+              <label><input type="radio" name="adl9" value="0" class="radio-custom" onchange="calcADL()"> <b>0</b> = กลั้นไม่ได้เลย</label>
+              <label><input type="radio" name="adl9" value="1" class="radio-custom" onchange="calcADL()"> <b>1</b> = กลั้นไม่ได้บางครั้ง</label>
+              <label><input type="radio" name="adl9" value="2" class="radio-custom" onchange="calcADL()"> <b>2</b> = กลั้นได้ปกติ</label>
             </div>
-            <div class="g-card-item" style="background:#ecfdf5; border-color:#a7f3d0;">
-              <h3 style="color:#065f46; margin-top:0; border-bottom:1px solid #a7f3d0; padding-bottom:10px;">10. การกลั้นอุจจาระ (Bowels)</h3>
-              <label style="margin-top:10px;"><input type="radio" name="adl10" value="0" class="radio-custom" onchange="calcADL()"> <span style="color:#dc2626; font-weight:bold;">0</span> = กลั้นไม่ได้เลย</label>
-              <label><input type="radio" name="adl10" value="1" class="radio-custom" onchange="calcADL()"> <span style="color:#d97706; font-weight:bold;">1</span> = กลั้นไม่ได้บางครั้ง</label>
-              <label><input type="radio" name="adl10" value="2" class="radio-custom" onchange="calcADL()"> <span style="color:#16a34a; font-weight:bold;">2</span> = กลั้นได้ปกติ</label>
+            <div class="g-card-item"><h3 style="margin-top:0;">10. การกลั้นอุจจาระ (Bowels)</h3>
+              <label><input type="radio" name="adl10" value="0" class="radio-custom" onchange="calcADL()"> <b>0</b> = กลั้นไม่ได้เลย</label>
+              <label><input type="radio" name="adl10" value="1" class="radio-custom" onchange="calcADL()"> <b>1</b> = กลั้นไม่ได้บางครั้ง</label>
+              <label><input type="radio" name="adl10" value="2" class="radio-custom" onchange="calcADL()"> <b>2</b> = กลั้นได้ปกติ</label>
             </div>
           </form>
 
-          <div id="adl-result" style="display:none; background:#059669; color:white; padding:20px; border-radius:16px; text-align:center; margin-top:20px;">
-            <h3 style="font-size:22px; margin:0 0 10px 0;">คะแนนรวม ADL: <span id="adl-score" style="background:white; color:#047857; padding:2px 15px; border-radius:10px; font-size:28px;">0</span> / 20</h3>
-            <p style="font-size:18px; margin:0;">การแปรผล: <span id="adl-text" style="color:#fef08a; font-weight:bold;">...</span></p>
-            <div id="adl-warning" style="font-size:13px; color:#d1fae5; margin-top:10px; display:none;"></div>
-            <button onclick="resetADL()" class="btn" style="background:white; color:#059669; margin-top:15px; font-weight:bold;">ล้างข้อมูลประเมินใหม่</button>
-          </div>
-
-          <div style="background:#f9fafb; padding:15px; border-radius:12px; border-left:4px solid #10b981; margin-top:20px;">
-            <h4 style="margin:0 0 10px 0;">การแปรผล (Interpretation)</h4>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:10px; text-align:center; font-size:13px;">
-              <div style="background:#fee2e2; padding:10px; border-radius:8px;"><b style="color:#b91c1c; font-size:15px;">0 - 4 คะแนน</b><br>พึ่งพาผู้อื่นโดยสมบูรณ์</div>
-              <div style="background:#ffedd5; padding:10px; border-radius:8px;"><b style="color:#c2410c; font-size:15px;">5 - 11 คะแนน</b><br>พึ่งพาผู้อื่นมาก</div>
-              <div style="background:#dcfce7; padding:10px; border-radius:8px;"><b style="color:#15803d; font-size:15px;">12 - 20 คะแนน</b><br>ช่วยเหลือตัวเองได้</div>
-            </div>
+          <div id="adl-result" style="display:none; background:#191a1e; color:white; padding:20px; border-radius:20px; text-align:center; margin-top:18px;">
+            <h3 style="font-size:20px; margin:0 0 8px 0;">คะแนนรวม ADL: <span id="adl-score" style="background:#d6f36b; color:#191a1e; padding:2px 14px; border-radius:999px; font-size:26px;">0</span> / 20</h3>
+            <p style="font-size:17px; margin:0;">การแปรผล: <span id="adl-text" style="color:#d6f36b; font-weight:bold;">...</span></p>
+            <div id="adl-warning" style="font-size:13px; color:#bcb2f6; margin-top:8px; display:none;"></div>
+            <button onclick="resetADL()" class="btn btn-success" style="margin-top:14px;">ล้างข้อมูลประเมินใหม่</button>
           </div>
         </div>
       </div>
 
       <div id="g-content-mrs" class="g-content card" style="padding:0; overflow:hidden;">
-        <div style="background:#2563eb; color:white; padding:20px; text-align:center;">
-          <h2 style="margin:0; font-size:22px;">Modified Rankin Scale (mRS)</h2>
-          <p style="margin:5px 0 0 0; opacity:0.9;">ประเมินระดับความพิการหรือการพึ่งพา หลังเกิดภาวะทางระบบประสาท</p>
+        <div style="background:#191a1e; color:white; padding:20px; text-align:center;">
+          <h2 style="margin:0; font-size:20px; color:#bcb2f6;">Modified Rankin Scale (mRS)</h2>
+          <p style="margin:5px 0 0 0; opacity:0.8; font-size:13px;">ประเมินระดับความพิการหรือการพึ่งพา หลังเกิดภาวะทางระบบประสาท</p>
         </div>
-        <div style="padding:25px;">
-          <div class="mrs-row" style="background:#f0fdf4; border-color:#bbf7d0;" onclick="selectMRS('0', 'ไม่มีอาการใดๆ เลย (ปกติสมบูรณ์)', this)">
-            <div style="font-size:35px; font-weight:bold; color:#22c55e; width:50px; text-align:center;">0</div>
-            <div><div style="font-weight:bold; font-size:16px;">ไม่มีอาการใดๆ เลย (No symptoms at all)</div><div style="color:#555; font-size:13px;">ปกติสมบูรณ์</div></div>
-          </div>
-          <div class="mrs-row" style="background:#dcfce7; border-color:#86efac;" onclick="selectMRS('1', 'มีอาการ แต่ไม่มีความพิการอย่างมีนัยสำคัญ', this)">
-            <div style="font-size:35px; font-weight:bold; color:#16a34a; width:50px; text-align:center;">1</div>
-            <div><div style="font-weight:bold; font-size:16px;">มีอาการ แต่ไม่มีความพิการ (No significant disability)</div><div style="color:#555; font-size:13px;">ทำงานและทำกิจกรรมประจำวันได้เหมือนเดิมทุกอย่าง</div></div>
-          </div>
-          <div class="mrs-row" style="background:#fefce8; border-color:#fef08a;" onclick="selectMRS('2', 'พิการเล็กน้อย (พึ่งพาตนเองได้)', this)">
-            <div style="font-size:35px; font-weight:bold; color:#eab308; width:50px; text-align:center;">2</div>
-            <div><div style="font-weight:bold; font-size:16px;">พิการเล็กน้อย (Slight disability)</div><div style="color:#555; font-size:13px;">ดูแลตัวเองได้โดยไม่ต้องมีคนช่วย แม้ทำกิจกรรมเดิมไม่ได้ทั้งหมด</div></div>
-          </div>
-          <div class="mrs-row" style="background:#fff7ed; border-color:#fed7aa;" onclick="selectMRS('3', 'พิการปานกลาง (เดินได้เองแต่ต้องมีคนช่วยบางอย่าง)', this)">
-            <div style="font-size:35px; font-weight:bold; color:#f97316; width:50px; text-align:center;">3</div>
-            <div><div style="font-weight:bold; font-size:16px;">พิการปานกลาง (Moderate disability)</div><div style="color:#555; font-size:13px;">ต้องการความช่วยเหลือบ้าง แต่ยังเดินได้เอง (อาจใช้ไม้เท้า)</div></div>
-          </div>
-          <div class="mrs-row" style="background:#ffedd5; border-color:#fdba74;" onclick="selectMRS('4', 'พิการปานกลางถึงรุนแรง (พึ่งพาผู้อื่น)', this)">
-            <div style="font-size:35px; font-weight:bold; color:#ea580c; width:50px; text-align:center;">4</div>
-            <div><div style="font-weight:bold; font-size:16px;">พิการปานกลางถึงรุนแรง (Moderately severe disability)</div><div style="color:#555; font-size:13px;">เดินเองไม่ได้ และดูแลตัวเองไม่ได้หากไม่มีคนช่วย</div></div>
-          </div>
-          <div class="mrs-row" style="background:#fef2f2; border-color:#fecaca;" onclick="selectMRS('5', 'พิการรุนแรง (ติดเตียง พึ่งพาผู้อื่นเต็มที่)', this)">
-            <div style="font-size:35px; font-weight:bold; color:#ef4444; width:50px; text-align:center;">5</div>
-            <div><div style="font-weight:bold; font-size:16px;">พิการรุนแรง (Severe disability)</div><div style="color:#555; font-size:13px;">ติดเตียง กลั้นขับถ่ายไม่ได้ ต้องการการพยาบาลตลอดเวลา</div></div>
-          </div>
-          <div class="mrs-row" style="background:#1f2937; border-color:#111827; color:white;" onclick="selectMRS('6', 'เสียชีวิต', this)">
-            <div style="font-size:35px; font-weight:bold; color:white; width:50px; text-align:center;">6</div>
-            <div><div style="font-weight:bold; font-size:16px; color:white;">เสียชีวิต (Dead)</div></div>
-          </div>
+        <div style="padding:22px;">
+          <div class="mrs-row" onclick="selectMRS('0', 'ไม่มีอาการใดๆ เลย (ปกติสมบูรณ์)', this)"><div style="font-size:30px; font-weight:bold; color:#16a34a; width:45px; text-align:center;">0</div><div><div style="font-weight:bold;">ไม่มีอาการใดๆ เลย (No symptoms at all)</div><div style="color:#666; font-size:13px;">ปกติสมบูรณ์</div></div></div>
+          <div class="mrs-row" onclick="selectMRS('1', 'มีอาการ แต่ไม่มีความพิการอย่างมีนัยสำคัญ', this)"><div style="font-size:30px; font-weight:bold; color:#22c55e; width:45px; text-align:center;">1</div><div><div style="font-weight:bold;">มีอาการ แต่ไม่มีความพิการ (No significant disability)</div><div style="color:#666; font-size:13px;">ทำงานและทำกิจกรรมประจำวันได้เหมือนเดิมทุกอย่าง</div></div></div>
+          <div class="mrs-row" onclick="selectMRS('2', 'พิการเล็กน้อย (พึ่งพาตนเองได้)', this)"><div style="font-size:30px; font-weight:bold; color:#eab308; width:45px; text-align:center;">2</div><div><div style="font-weight:bold;">พิการเล็กน้อย (Slight disability)</div><div style="color:#666; font-size:13px;">ดูแลตัวเองได้โดยไม่ต้องมีคนช่วย แม้ทำกิจกรรมเดิมไม่ได้ทั้งหมด</div></div></div>
+          <div class="mrs-row" onclick="selectMRS('3', 'พิการปานกลาง (เดินได้เองแต่ต้องมีคนช่วยบางอย่าง)', this)"><div style="font-size:30px; font-weight:bold; color:#f97316; width:45px; text-align:center;">3</div><div><div style="font-weight:bold;">พิการปานกลาง (Moderate disability)</div><div style="color:#666; font-size:13px;">ต้องการความช่วยเหลือบ้าง แต่ยังเดินได้เอง</div></div></div>
+          <div class="mrs-row" onclick="selectMRS('4', 'พิการปานกลางถึงรุนแรง (พึ่งพาผู้อื่น)', this)"><div style="font-size:30px; font-weight:bold; color:#ea580c; width:45px; text-align:center;">4</div><div><div style="font-weight:bold;">พิการปานกลางถึงรุนแรง (Moderately severe disability)</div><div style="color:#666; font-size:13px;">เดินเองไม่ได้ และดูแลตัวเองไม่ได้หากไม่มีคนช่วย</div></div></div>
+          <div class="mrs-row" onclick="selectMRS('5', 'พิการรุนแรง (ติดเตียง พึ่งพาผู้อื่นเต็มที่)', this)"><div style="font-size:30px; font-weight:bold; color:#ef4444; width:45px; text-align:center;">5</div><div><div style="font-weight:bold;">พิการรุนแรง (Severe disability)</div><div style="color:#666; font-size:13px;">ติดเตียง กลั้นขับถ่ายไม่ได้ ต้องการการพยาบาลตลอดเวลา</div></div></div>
+          <div class="mrs-row" style="background:#191a1e; color:white;" onclick="selectMRS('6', 'เสียชีวิต', this)"><div style="font-size:30px; font-weight:bold; color:white; width:45px; text-align:center;">6</div><div><div style="font-weight:bold;">เสียชีวิต (Dead)</div></div></div>
 
-          <div id="mrs-result" style="display:none; background:#2563eb; color:white; padding:20px; border-radius:16px; text-align:center; margin-top:20px;">
-            <h3 style="font-size:22px; margin:0 0 10px 0;">ระดับ mRS: <span id="mrs-score-display" style="background:white; color:#1d4ed8; padding:2px 15px; border-radius:10px; font-size:28px;">0</span></h3>
-            <p style="font-size:18px; margin:0;">แปลผล: <span id="mrs-text-display" style="color:#bfdbfe; font-weight:bold;">...</span></p>
-            <button onclick="resetMRS()" class="btn" style="background:white; color:#2563eb; margin-top:15px; font-weight:bold;">ล้างข้อมูล</button>
+          <div id="mrs-result" style="display:none; background:#191a1e; color:white; padding:20px; border-radius:20px; text-align:center; margin-top:18px;">
+            <h3 style="font-size:20px; margin:0 0 8px 0;">ระดับ mRS: <span id="mrs-score-display" style="background:#bcb2f6; color:#191a1e; padding:2px 14px; border-radius:999px; font-size:26px;">0</span></h3>
+            <p style="font-size:17px; margin:0;">แปลผล: <span id="mrs-text-display" style="color:#d6f36b; font-weight:bold;">...</span></p>
+            <button onclick="resetMRS()" class="btn btn-success" style="margin-top:14px;">ล้างข้อมูล</button>
           </div>
-          <div style="text-align:center; color:#6b7280; font-size:13px; margin-top:15px;">* จุดตัด: 0-2 (พึ่งพาตนเองได้), 3-5 (พึ่งพาผู้อื่น)</div>
         </div>
       </div>
 
       <div id="g-content-pps" class="g-content card" style="padding:0; overflow:hidden;">
-        <div style="background:#7c3aed; color:white; padding:20px; text-align:center;">
-          <h2 style="margin:0; font-size:22px;">Palliative Performance Scale (PPSv2)</h2>
-          <p style="margin:5px 0 0 0; opacity:0.9;">ประเมินสมรรถนะผู้ป่วยระยะประคับประคอง</p>
+        <div style="background:#191a1e; color:white; padding:20px; text-align:center;">
+          <h2 style="margin:0; font-size:20px; color:#d6f36b;">Palliative Performance Scale (PPSv2)</h2>
+          <p style="margin:5px 0 0 0; opacity:0.8; font-size:13px;">ประเมินสมรรถนะผู้ป่วยระยะประคับประคอง</p>
         </div>
-        <div style="padding:25px; overflow-x:auto;">
+        <div style="padding:22px; overflow-x:auto;">
           <table class="pps-table-gui">
             <thead>
-              <tr style="background:#f3e8ff; color:#6b21a8;">
+              <tr style="background:#f4f5f7; color:#191a1e;">
                 <th>PPS %</th><th>การเคลื่อนไหว</th><th>กิจกรรม/รอยโรค</th><th>การดูแลตนเอง</th><th>การรับประทาน</th><th>ระดับความรู้สึกตัว</th>
               </tr>
             </thead>
             <tbody style="font-size:13px;">
-              <tr onclick="selectPPS('100', 'ปกติสมบูรณ์ ไม่มีรอยโรค', this)">
-                <td style="color:#16a34a; font-weight:bold; font-size:16px;">100%</td><td>เดินได้ปกติ</td><td>ทำกิจกรรมได้ปกติ<br><span style="color:#9ca3af; font-size:11px;">ไม่มีรอยโรค</span></td><td>เต็มที่ (Full)</td><td>ปกติ</td><td>รู้ตัวดี</td>
-              </tr>
-              <tr onclick="selectPPS('90', 'มีรอยโรคบ้าง แต่ยังทำกิจวัตรได้ดี', this)">
-                <td style="color:#22c55e; font-weight:bold; font-size:16px;">90%</td><td>เดินได้ปกติ</td><td>ทำงานปกติได้ลดลง<br><span style="color:#9ca3af; font-size:11px;">มีรอยโรคบ้าง</span></td><td>เต็มที่ (Full)</td><td>ปกติ</td><td>รู้ตัวดี</td>
-              </tr>
-              <tr style="background:#fefce8;" onclick="selectPPS('80', 'มีรอยโรคชัดเจน เริ่มทำงานปกติไม่ได้', this)">
-                <td style="color:#ca8a04; font-weight:bold; font-size:16px;">80%</td><td>เดินได้ปกติ</td><td>ทำงานปกติไม่ได้<br><span style="color:#9ca3af; font-size:11px;">มีรอยโรคชัดเจน</span></td><td>เต็มที่ (Full)</td><td>ปกติ/ลดลง</td><td>รู้ตัวดี</td>
-              </tr>
-              <tr style="background:#fefce8;" onclick="selectPPS('70', 'มีรอยโรคลุกลาม เดินลดลง', this)">
-                <td style="color:#ca8a04; font-weight:bold; font-size:16px;">70%</td><td>เดินได้ลดลง</td><td>ทำงานปกติไม่ได้<br><span style="color:#9ca3af; font-size:11px;">มีรอยโรคลุกลาม</span></td><td>เต็มที่ (Full)</td><td>ปกติ/ลดลง</td><td>รู้ตัวดี</td>
-              </tr>
-              <tr style="background:#fff7ed;" onclick="selectPPS('60', 'รอยโรคลุกลามมาก ต้องการความช่วยเหลือเป็นครั้งคราว', this)">
-                <td style="color:#ea580c; font-weight:bold; font-size:16px;">60%</td><td>เดินได้ลดลง</td><td>ทำงานอดิเรกไม่ได้<br><span style="color:#9ca3af; font-size:11px;">รอยโรคลุกลามมาก</span></td><td>ต้องการช่วยเหลือบ้าง</td><td>ปกติ/ลดลง</td><td>รู้ตัวดี/สับสน</td>
-              </tr>
-              <tr style="background:#fff7ed;" onclick="selectPPS('50', 'นั่งหรือนอนเป็นส่วนใหญ่ ต้องการความช่วยเหลือส่วนใหญ่', this)">
-                <td style="color:#ea580c; font-weight:bold; font-size:16px;">50%</td><td>นั่ง/นอนเป็นส่วนใหญ่</td><td>ทำงานไม่ได้เลย<br><span style="color:#9ca3af; font-size:11px;">รอยโรคลุกลามมาก</span></td><td>ช่วยเหลือส่วนใหญ่</td><td>ปกติ/ลดลง</td><td>รู้ตัวดี/สับสน</td>
-              </tr>
-              <tr style="background:#fef2f2;" onclick="selectPPS('40', 'นอนบนเตียงเป็นส่วนใหญ่ ต้องการความช่วยเหลือทั้งหมดส่วนใหญ่', this)">
-                <td style="color:#ef4444; font-weight:bold; font-size:16px;">40%</td><td>นอนบนเตียงส่วนใหญ่</td><td>ทำงานไม่ได้เลย</td><td>ช่วยเหลือทั้งหมดส่วนใหญ่</td><td>ปกติ/ลดลง</td><td>รู้ตัวดี/ง่วง/สับสน</td>
-              </tr>
-              <tr style="background:#fef2f2;" onclick="selectPPS('30', 'ติดเตียงทั้งหมด (Total Care)', this)">
-                <td style="color:#dc2626; font-weight:bold; font-size:16px;">30%</td><td>ติดเตียงทั้งหมด</td><td>ทำงานไม่ได้เลย</td><td>ทั้งหมด (Total Care)</td><td>ปกติ/ลดลง</td><td>รู้ตัวดี/ง่วง/สับสน</td>
-              </tr>
-              <tr style="background:#fee2e2;" onclick="selectPPS('20', 'ติดเตียงทั้งหมด จิบน้ำได้อย่างเดียว', this)">
-                <td style="color:#b91c1c; font-weight:bold; font-size:16px;">20%</td><td>ติดเตียงทั้งหมด</td><td>ทำงานไม่ได้เลย</td><td>ทั้งหมด (Total Care)</td><td>จิบน้ำได้อย่างเดียว</td><td>รู้ตัวดี/ง่วง/สับสน</td>
-              </tr>
-              <tr style="background:#fee2e2;" onclick="selectPPS('10', 'ติดเตียงทั้งหมด รับประทานทางปากไม่ได้', this)">
-                <td style="color:#991b1b; font-weight:bold; font-size:16px;">10%</td><td>ติดเตียงทั้งหมด</td><td>ทำงานไม่ได้เลย</td><td>ทั้งหมด (Total Care)</td><td>ทานทางปากไม่ได้</td><td>ง่วงซึม-โคม่า/สับสน</td>
-              </tr>
-              <tr style="background:#1f2937; color:white;" onclick="selectPPS('0', 'เสียชีวิต', this)">
-                <td style="font-weight:bold; font-size:16px;">0%</td><td colspan="5" style="text-align:center;">เสียชีวิต (Death)</td>
-              </tr>
+              <tr onclick="selectPPS('100', 'ปกติสมบูรณ์ ไม่มีรอยโรค', this)"><td style="color:#16a34a; font-weight:bold; font-size:15px;">100%</td><td>เดินได้ปกติ</td><td>ทำกิจกรรมได้ปกติ (ไม่มีรอยโรค)</td><td>เต็มที่ (Full)</td><td>ปกติ</td><td>รู้ตัวดี</td></tr>
+              <tr onclick="selectPPS('90', 'มีรอยโรคบ้าง แต่ยังทำกิจวัตรได้ดี', this)"><td style="color:#22c55e; font-weight:bold; font-size:15px;">90%</td><td>เดินได้ปกติ</td><td>ทำงานปกติได้ลดลง (มีรอยโรคบ้าง)</td><td>เต็มที่ (Full)</td><td>ปกติ</td><td>รู้ตัวดี</td></tr>
+              <tr onclick="selectPPS('80', 'มีรอยโรคชัดเจน เริ่มทำงานปกติไม่ได้', this)"><td style="color:#ca8a04; font-weight:bold; font-size:15px;">80%</td><td>เดินได้ปกติ</td><td>ทำงานปกติไม่ได้ (มีรอยโรคชัดเจน)</td><td>เต็มที่ (Full)</td><td>ปกติ/ลดลง</td><td>รู้ตัวดี</td></tr>
+              <tr onclick="selectPPS('70', 'มีรอยโรคลุกลาม เดินลดลง', this)"><td style="color:#ca8a04; font-weight:bold; font-size:15px;">70%</td><td>เดินได้ลดลง</td><td>ทำงานปกติไม่ได้ (มีรอยโรคลุกลาม)</td><td>เต็มที่ (Full)</td><td>ปกติ/ลดลง</td><td>รู้ตัวดี</td></tr>
+              <tr onclick="selectPPS('60', 'รอยโรคลุกลามมาก ต้องการความช่วยเหลือเป็นครั้งคราว', this)"><td style="color:#ea580c; font-weight:bold; font-size:15px;">60%</td><td>เดินได้ลดลง</td><td>ทำงานอดิเรกไม่ได้</td><td>ต้องการช่วยเหลือบ้าง</td><td>ปกติ/ลดลง</td><td>รู้ตัวดี/สับสน</td></tr>
+              <tr onclick="selectPPS('50', 'นั่งหรือนอนเป็นส่วนใหญ่ ต้องการความช่วยเหลือส่วนใหญ่', this)"><td style="color:#ea580c; font-weight:bold; font-size:15px;">50%</td><td>นั่ง/นอนเป็นส่วนใหญ่</td><td>ทำงานไม่ได้เลย</td><td>ช่วยเหลือส่วนใหญ่</td><td>ปกติ/ลดลง</td><td>รู้ตัวดี/สับสน</td></tr>
+              <tr onclick="selectPPS('40', 'นอนบนเตียงเป็นส่วนใหญ่ ต้องการความช่วยเหลือทั้งหมดส่วนใหญ่', this)"><td style="color:#ef4444; font-weight:bold; font-size:15px;">40%</td><td>นอนบนเตียงส่วนใหญ่</td><td>ทำงานไม่ได้เลย</td><td>ช่วยเหลือทั้งหมดส่วนใหญ่</td><td>ปกติ/ลดลง</td><td>รู้ตัวดี/ง่วง/สับสน</td></tr>
+              <tr onclick="selectPPS('30', 'ติดเตียงทั้งหมด (Total Care)', this)"><td style="color:#dc2626; font-weight:bold; font-size:15px;">30%</td><td>ติดเตียงทั้งหมด</td><td>ทำงานไม่ได้เลย</td><td>ทั้งหมด (Total Care)</td><td>ปกติ/ลดลง</td><td>รู้ตัวดี/ง่วง/สับสน</td></tr>
+              <tr onclick="selectPPS('20', 'ติดเตียงทั้งหมด จิบน้ำได้อย่างเดียว', this)"><td style="color:#b91c1c; font-weight:bold; font-size:15px;">20%</td><td>ติดเตียงทั้งหมด</td><td>ทำงานไม่ได้เลย</td><td>ทั้งหมด (Total Care)</td><td>จิบน้ำได้อย่างเดียว</td><td>รู้ตัวดี/ง่วง/สับสน</td></tr>
+              <tr onclick="selectPPS('10', 'ติดเตียงทั้งหมด รับประทานทางปากไม่ได้', this)"><td style="color:#991b1b; font-weight:bold; font-size:15px;">10%</td><td>ติดเตียงทั้งหมด</td><td>ทำงานไม่ได้เลย</td><td>ทั้งหมด (Total Care)</td><td>ทานทางปากไม่ได้</td><td>ง่วงซึม-โคม่า/สับสน</td></tr>
+              <tr style="background:#191a1e; color:white;" onclick="selectPPS('0', 'เสียชีวิต', this)"><td style="font-weight:bold; font-size:15px;">0%</td><td colspan="5" style="text-align:center;">เสียชีวิต (Death)</td></tr>
             </tbody>
           </table>
 
-          <div id="pps-result" style="display:none; background:#7c3aed; color:white; padding:20px; border-radius:16px; text-align:center; margin-top:20px;">
-            <h3 style="font-size:22px; margin:0 0 10px 0;">ระดับ PPS: <span id="pps-score-display" style="background:white; color:#6d28d9; padding:2px 15px; border-radius:10px; font-size:28px;">0%</span></h3>
-            <p style="font-size:18px; margin:0;">ภาพรวม: <span id="pps-text-display" style="color:#ddd6fe; font-weight:bold;">...</span></p>
-            <button onclick="resetPPS()" class="btn" style="background:white; color:#7c3aed; margin-top:15px; font-weight:bold;">ล้างข้อมูล</button>
+          <div id="pps-result" style="display:none; background:#191a1e; color:white; padding:20px; border-radius:20px; text-align:center; margin-top:18px;">
+            <h3 style="font-size:20px; margin:0 0 8px 0;">ระดับ PPS: <span id="pps-score-display" style="background:#d6f36b; color:#191a1e; padding:2px 14px; border-radius:999px; font-size:26px;">0%</span></h3>
+            <p style="font-size:17px; margin:0;">ภาพรวม: <span id="pps-text-display" style="color:#bcb2f6; font-weight:bold;">...</span></p>
+            <button onclick="resetPPS()" class="btn btn-success" style="margin-top:14px;">ล้างข้อมูล</button>
           </div>
-          <div style="text-align:center; color:#6b7280; font-size:13px; margin-top:15px;">* วิธีใช้: อ่านจากซ้ายไปขวา หากก้ำกึ่งให้เลือกเปอร์เซ็นต์ที่ต่ำกว่า</div>
         </div>
       </div>
     </section>
   </main>
 
-  <div id="settingsModal" class="modal-overlay"><div class="modal-content card"><div class="card-header" style="display:flex; justify-content:space-between;"><h3><i class="fa-solid fa-gear"></i> ตั้งค่ารายชื่อ</h3><button type="button" class="btn-close" onclick="closeSettingsModal()"><i class="fa-solid fa-xmark"></i></button></div><div class="form-grid"><div class="form-group"><label>รายชื่อพยาบาล (1 บรรทัดต่อ 1 ชื่อ)</label><textarea id="set_nurses" class="input-modern" rows="6"></textarea></div><div class="form-group"><label>ตำแหน่ง</label><textarea id="set_positions" class="input-modern" rows="6"></textarea></div></div><button type="button" class="btn btn-primary" onclick="saveSettingsData()">บันทึก</button></div></div>
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="card-header">
+        <h3><i class="fa-solid fa-gear"></i> ตั้งค่ารายชื่อ</h3>
+        <button type="button" class="btn-close" onclick="closeSettingsModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label>รายชื่อพยาบาล (1 บรรทัดต่อ 1 ชื่อ)</label><textarea id="set_nurses" class="input-modern" rows="6"></textarea></div>
+        <div class="form-group"><label>ตำแหน่ง</label><textarea id="set_positions" class="input-modern" rows="6"></textarea></div>
+      </div>
+      <button type="button" class="btn btn-primary" style="margin-top:16px;" onclick="saveSettingsData()">บันทึก</button>
+    </div>
+  </div>
 
-  <div id="trackModal" class="modal-overlay"><div class="modal-content card"><div class="card-header" style="display:flex; justify-content:space-between;"><h3 style="color:#0f9d58;"><i class="fa-solid fa-user-nurse"></i> ผลติดตาม</h3><button type="button" class="btn-close" onclick="closeTrackModal()"><i class="fa-solid fa-xmark"></i></button></div><form id="trackForm" onsubmit="submitTrackData(event)"><input type="hidden" id="track-id"><div class="form-grid"><div class="form-group"><label>วันที่ติดตาม</label><input type="date" id="track-date-input" class="input-modern" required></div><div class="form-group"><label>ผู้ติดตาม</label><input type="text" id="track-follower" class="input-modern" required></div><div class="form-group full-width"><label>สถานะ</label><select id="track-status-input" class="input-modern" required><option value="รอติดตาม">รอติดตาม</option><option value="มีการเยี่ยมติดตามแล้ว">มีการเยี่ยมติดตามแล้ว</option><option value="ไม่สามารถติดตามเยี่ยมบ้านได้">ไม่สามารถติดตามเยี่ยมบ้านได้</option><option value="ไม่ทราบข้อมูลการเยี่ยมบ้าน">ไม่ทราบข้อมูลการเยี่ยมบ้าน</option></select></div><div class="form-group full-width"><label>สาเหตุ (กรณีตามไม่ได้)</label><input type="text" id="track-reason" class="input-modern"></div><div class="form-group full-width"><label>ผลประเมิน</label><select id="track-result" class="input-modern"><option value="">-- เลือก --</option><option value="ผู้ป่วยทุเลา หายดีจากโรคที่เป็น ไม่ต้องติดตามต่อ">ทุเลา หายดี ไม่ต้องตามต่อ</option><option value="ยังต้องติดตามต่อเนื่อง">ยังต้องติดตามต่อเนื่อง</option><option value="มีภาวะแทรกซ้อน หรือ อาการแย่ลง ต้องได้รับการรักษาเพิ่มเติม">มีภาวะแทรกซ้อน ต้องรักษาเพิ่ม</option></select></div></div><button type="submit" class="btn btn-success" id="btn-track-save" style="width:100%; margin-top:15px;">บันทึกผล</button></form></div></div>
+  <!-- Tracking Modal -->
+  <div id="trackModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="card-header">
+        <h3><i class="fa-solid fa-user-nurse"></i> บันทึกผลติดตามเยี่ยมบ้าน</h3>
+        <button type="button" class="btn-close" onclick="closeTrackModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="trackForm" onsubmit="submitTrackData(event)">
+        <input type="hidden" id="track-id">
+        <div class="form-grid">
+          <div class="form-group"><label>วันที่ติดตาม</label><input type="date" id="track-date-input" class="input-modern" required></div>
+          <div class="form-group"><label>ผู้ติดตาม</label><input type="text" id="track-follower" class="input-modern" required></div>
+          <div class="form-group full-width"><label>สถานะ</label><select id="track-status-input" class="input-modern" required><option value="รอติดตาม">รอติดตาม</option><option value="มีการเยี่ยมติดตามแล้ว">มีการเยี่ยมติดตามแล้ว</option><option value="ไม่สามารถติดตามเยี่ยมบ้านได้">ไม่สามารถติดตามเยี่ยมบ้านได้</option><option value="ไม่ทราบข้อมูลการเยี่ยมบ้าน">ไม่ทราบข้อมูลการเยี่ยมบ้าน</option></select></div>
+          <div class="form-group full-width"><label>สาเหตุ (กรณีตามไม่ได้)</label><input type="text" id="track-reason" class="input-modern"></div>
+          <div class="form-group full-width"><label>ผลประเมิน</label><select id="track-result" class="input-modern"><option value="">-- เลือก --</option><option value="ผู้ป่วยทุเลา หายดีจากโรคที่เป็น ไม่ต้องติดตามต่อ">ทุเลา หายดี ไม่ต้องตามต่อ</option><option value="ยังต้องติดตามต่อเนื่อง">ยังต้องติดตามต่อเนื่อง</option><option value="มีภาวะแทรกซ้อน หรือ อาการแย่ลง ต้องได้รับการรักษาเพิ่มเติม">มีภาวะแทรกซ้อน ต้องรักษาเพิ่ม</option></select></div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="btn-track-save" style="margin-top:16px;">บันทึกผลติดตาม</button>
+      </form>
+    </div>
+  </div>
 
+  <!-- Hidden / Preview A4 PDF Template -->
   <div id="pdf-wrapper" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:flex-start; overflow-y:auto; padding:30px 0;">
     <button id="pdf-close-btn" class="btn btn-danger" style="display:none; position:fixed; top:20px; right:20px; z-index:10000; box-shadow:0 2px 10px rgba(0,0,0,0.5);" onclick="document.getElementById('pdf-wrapper').style.display='none'"><i class="fa-solid fa-xmark"></i> ปิดหน้าต่าง</button>
     <div id="pdf-template" class="pdf-container">
@@ -692,14 +1237,15 @@
         <div class="pdf-bold">2.สรุปสภาพผู้ป่วยที่สำคัญก่อนส่งต่อ</div>
         <div class="pdf-line">V/S: T<span class="pdf-dot" id="p_t" style="width:40px;"></span>PR<span class="pdf-dot" id="p_pr" style="width:40px;"></span>RR<span class="pdf-dot" id="p_rr" style="width:40px;"></span>BP<span class="pdf-dot" id="p_bp" style="width:70px;"></span>BW<span class="pdf-dot" id="p_bw" style="width:40px;"></span>ADL<span class="pdf-dot" id="p_adl" style="width:50px;"></span>PPS<span class="pdf-dot" id="p_pps" style="flex:1;"></span></div>
 
-        <div style="margin-top:3px; display:flex; align-items:flex-start;">
-          <strong style="white-space:nowrap; margin-right:5px;">อาการและอาการแสดง/สภาพผู้ป่วยปัจจุบันและปัญหาสำคัญที่ต้องการส่งต่อ:</strong>
-          <div class="pdf-dot" id="p_clinical_status" style="flex:1; white-space:normal; line-height:1.4; min-height:20px;"></div>
+        <!-- หัวข้ออยู่บรรทัดบน ข้อความอยู่บรรทัดล่างเต็มความกว้าง -->
+        <div style="margin-top:4px; width:100%;">
+          <div style="font-weight:bold; margin-bottom:2px;">อาการและอาการแสดง/สภาพผู้ป่วยปัจจุบันและปัญหาสำคัญที่ต้องการส่งต่อ:</div>
+          <div class="pdf-dot" id="p_clinical_status" style="display:block; width:100%; box-sizing:border-box; white-space:normal; line-height:1.4; min-height:20px; padding-left:8px;"></div>
         </div>
         
-        <div style="margin-top:3px; display:flex; align-items:flex-start;">
-          <strong style="white-space:nowrap; margin-right:5px;">3.ยาที่ได้รับวันจำหน่าย:</strong>
-          <div class="pdf-dot" id="p_meds_all" style="flex:1; white-space:normal; line-height:1.4; min-height:20px;"></div>
+        <div style="margin-top:4px; width:100%;">
+          <div style="font-weight:bold; margin-bottom:2px;">3.ยาที่ได้รับวันจำหน่าย:</div>
+          <div class="pdf-dot" id="p_meds_all" style="display:block; width:100%; box-sizing:border-box; white-space:normal; line-height:1.4; min-height:20px; padding-left:8px;"></div>
         </div>
       </div>
 
@@ -829,6 +1375,44 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function quickSearchName(val) {
+      const rName = document.getElementById('r-name');
+      if (rName) {
+        rName.value = val;
+        if (val.trim().length > 0) {
+          navigateTo('page-report');
+        }
+        filterData();
+      }
+    }
+
+    function updateKPIs() {
+      const total = allData.length;
+      let waiting = 0;
+      let visited = 0;
+      let special = 0;
+
+      allData.forEach(row => {
+        const st = row[14] || 'รอติดตาม';
+        if (st === 'รอติดตาม') waiting++;
+        if (st === 'มีการเยี่ยมติดตามแล้ว') visited++;
+        try {
+          if (row[19]) {
+            const j = JSON.parse(row[19]);
+            if (j.pal === 'ใช่' || j.imc === 'ใช่') special++;
+          }
+        } catch(e) {}
+      });
+
+      document.getElementById('kpi-total').innerText = total;
+      document.getElementById('kpi-waiting').innerText = waiting;
+      document.getElementById('kpi-visited').innerText = visited;
+      document.getElementById('kpi-special').innerText = special;
+
+      document.getElementById('nav-total-badge').innerText = total;
+      document.getElementById('nav-wait-badge').innerText = waiting;
+    }
+
     function showGuideTab(tabName) {
       document.querySelectorAll('.g-content').forEach(p => p.classList.remove('active'));
       document.getElementById('g-content-' + tabName).classList.add('active');
@@ -893,6 +1477,11 @@
     }
 
     window.onload = async () => {
+      const todayEl = document.getElementById('today-thai-label');
+      if (todayEl) {
+        todayEl.innerText = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+
       document.getElementById('loading-overlay').style.display = 'flex';
       
       try {
@@ -912,6 +1501,7 @@
         
         if(resData) {
           allData = resData.data || []; 
+          updateKPIs();
           filterData(); filterTracking(); updateChart();
         }
       } catch(e) { alert("การเชื่อมต่อฐานข้อมูลล้มเหลว ตรวจสอบ Web App URL"); }
@@ -926,6 +1516,7 @@
       try {
         const res = await serverCall('getAllData');
         allData = res.data || []; 
+        updateKPIs();
         filterData(); filterTracking(); updateChart();
       } catch(e) {}
     }
@@ -1334,22 +1925,22 @@
           tableWrapper.style.display = 'none'; cardWrapper.style.display = 'grid';
           let html = '';
           groupedData.forEach(group => {
-            html += `<div style="grid-column: 1 / -1; background: #e3f2fd; color: #1976d2; padding: 10px 15px; font-weight: bold; border-radius: 8px; margin-top: 10px; border-left: 5px solid #1976d2;"><i class="fa-regular fa-calendar"></i> ประจำเดือน ${group.label}</div>`;
+            html += `<div style="grid-column: 1 / -1; background: #191a1e; color: #d6f36b; padding: 10px 16px; font-weight: bold; border-radius: 14px; margin-top: 8px;"><i class="fa-regular fa-calendar"></i> ประจำเดือน ${group.label}</div>`;
             
             group.items.forEach(row => {
               let j = {}; try { if(row[19]) j = JSON.parse(row[19]); } catch(e){}
               const phones = extractPhones(row, j);
               const phoneDisplay = [phones.p1, phones.p2, phones.p3].filter(Boolean).join(' / ');
               html += `<div class="track-card status-waiting">
-                <div style="font-size:12px; color:gray;">${row[10]||'-'} | ส่งต่อ: ${fDate(row[2])}</div>
-                <h4 style="margin:5px 0;">${row[5]||''} (HN: ${row[4]||''})</h4>
+                <div style="font-size:12px; color:#767880;">${row[10]||'-'} | ส่งต่อ: ${fDate(row[2])}</div>
+                <h4 style="margin:6px 0; font-size:16px;">${row[5]||''} (HN: ${row[4]||''})</h4>
                 <div style="font-size:13px; color:#555; margin-bottom:10px;"><i class="fa-solid fa-phone"></i> ${phoneDisplay || 'ไม่มีเบอร์โทร'}</div>
                 <div class="card-actions">
-                  ${row[19] ? `<button class="btn btn-outline" style="color:#f4b400; border-color:#f4b400;" onclick="viewRecord('${row[0]}')" title="ดูข้อมูล"><i class="fa-solid fa-eye"></i> ดูข้อมูล</button>` : ''}
-                  ${row[19] ? `<button class="btn btn-outline" style="color:#1a73e8; border-color:#1a73e8;" onclick="downloadDoc('${row[0]}', 'pdf')" title="โหลด PDF"><i class="fa-solid fa-file-pdf"></i> PDF</button>` : ''}
-                  ${row[19] ? `<button class="btn btn-outline" style="color:#0f9d58; border-color:#0f9d58;" onclick="downloadDoc('${row[0]}', 'jpeg')" title="โหลดรูป"><i class="fa-solid fa-image"></i> รูป</button>` : ''}
+                  ${row[19] ? `<button class="btn btn-outline" onclick="viewRecord('${row[0]}')"><i class="fa-solid fa-eye"></i> ดู</button>` : ''}
+                  ${row[19] ? `<button class="btn btn-outline" onclick="downloadDoc('${row[0]}', 'pdf')"><i class="fa-solid fa-file-pdf"></i> PDF</button>` : ''}
+                  ${row[19] ? `<button class="btn btn-success" onclick="downloadDoc('${row[0]}', 'jpeg')"><i class="fa-solid fa-image"></i> รูป</button>` : ''}
                 </div>
-                <div class="card-actions" style="margin-top:5px;">
+                <div class="card-actions" style="margin-top:6px;">
                   <button class="btn btn-edit" onclick="editRecord('${row[0]}')"><i class="fa-solid fa-pen"></i> แก้ไข</button>
                   <button class="btn btn-danger" onclick="deleteRow('${row[0]}')"><i class="fa-solid fa-trash"></i> ลบ</button>
                 </div>
@@ -1361,16 +1952,16 @@
           tableWrapper.style.display = 'block'; cardWrapper.style.display = 'none';
           let html = '';
           groupedData.forEach(group => {
-            html += `<tr><td colspan="5" style="background: #e3f2fd; color: #1976d2; font-weight: bold; text-align: left; border-left: 5px solid #1976d2;"><i class="fa-regular fa-calendar"></i> ประจำเดือน ${group.label}</td></tr>`;
+            html += `<tr><td colspan="5" style="background: #191a1e; color: #d6f36b; font-weight: bold; text-align: left;"><i class="fa-regular fa-calendar"></i> ประจำเดือน ${group.label}</td></tr>`;
             
             group.items.forEach(row => {
-              html += `<tr><td>${fDate(row[2])}</td><td>${row[4]||''}</td><td>${row[5]||''}</td><td>${row[10]||''}</td>
+              html += `<tr><td>${fDate(row[2])}</td><td>${row[4]||''}</td><td><b>${row[5]||''}</b></td><td>${row[10]||''}</td>
                 <td style="display:flex; gap:5px; flex-wrap:wrap;">
-                  ${row[19] ? `<button class="btn btn-outline" style="color:#f4b400; border-color:#f4b400;" onclick="viewRecord('${row[0]}')" title="ดูข้อมูล"><i class="fa-solid fa-eye"></i></button>` : ''}
-                  ${row[19] ? `<button class="btn btn-outline" style="color:#1a73e8; border-color:#1a73e8;" onclick="downloadDoc('${row[0]}', 'pdf')" title="โหลด PDF"><i class="fa-solid fa-file-pdf"></i></button>` : ''}
-                  ${row[19] ? `<button class="btn btn-outline" style="color:#0f9d58; border-color:#0f9d58;" onclick="downloadDoc('${row[0]}', 'jpeg')" title="โหลดรูปภาพ"><i class="fa-solid fa-image"></i></button>` : ''}
-                  <button class="btn btn-edit" onclick="editRecord('${row[0]}')"><i class="fa-solid fa-pen"></i></button>
-                  <button class="btn btn-danger" onclick="deleteRow('${row[0]}')"><i class="fa-solid fa-trash"></i></button>
+                  ${row[19] ? `<button class="btn btn-outline" style="padding:6px 10px;" onclick="viewRecord('${row[0]}')" title="ดูข้อมูล"><i class="fa-solid fa-eye"></i></button>` : ''}
+                  ${row[19] ? `<button class="btn btn-outline" style="padding:6px 10px;" onclick="downloadDoc('${row[0]}', 'pdf')" title="โหลด PDF"><i class="fa-solid fa-file-pdf"></i></button>` : ''}
+                  ${row[19] ? `<button class="btn btn-success" style="padding:6px 10px;" onclick="downloadDoc('${row[0]}', 'jpeg')" title="โหลดรูปภาพ"><i class="fa-solid fa-image"></i></button>` : ''}
+                  <button class="btn btn-edit" style="padding:6px 10px;" onclick="editRecord('${row[0]}')" title="แก้ไข"><i class="fa-solid fa-pen"></i></button>
+                  <button class="btn btn-danger" style="padding:6px 10px;" onclick="deleteRow('${row[0]}')" title="ลบ"><i class="fa-solid fa-trash"></i></button>
                 </td></tr>`;
             });
           });
@@ -1385,7 +1976,7 @@
         text: "คุณต้องการลบข้อมูลนี้ใช่หรือไม่? (ไม่สามารถกู้คืนได้)",
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#d32f2f',
+        confirmButtonColor: '#191a1e',
         cancelButtonColor: '#6c757d',
         confirmButtonText: '<i class="fa-solid fa-trash"></i> ใช่, ลบเลย',
         cancelButtonText: 'ยกเลิก'
@@ -1471,7 +2062,7 @@
           container.className = 'card-view-grid';
           let html = '';
           groupedData.forEach(group => {
-            html += `<div style="grid-column: 1 / -1; background: #e8f5e9; color: #2e7d32; padding: 10px 15px; font-weight: bold; border-radius: 8px; margin-top: 10px; border-left: 5px solid #2e7d32;"><i class="fa-regular fa-calendar"></i> ประจำเดือน ${group.label}</div>`;
+            html += `<div style="grid-column: 1 / -1; background: #191a1e; color: #bcb2f6; padding: 10px 16px; font-weight: bold; border-radius: 14px; margin-top: 8px;"><i class="fa-regular fa-calendar"></i> ประจำเดือน ${group.label}</div>`;
             
             group.items.forEach(row => {
               let sClass = row[14]==='มีการเยี่ยมติดตามแล้ว'?'status-success':(row[14]==='รอติดตาม'?'status-waiting':'status-danger');
@@ -1481,18 +2072,18 @@
               const primaryPhone = phoneList[0] || '';
 
               html += `<div class="track-card ${sClass}">
-                <div style="font-size:12px; color:gray;">${row[10]||'-'} | ส่งต่อ: ${fDate(row[2])}</div>
-                <h4 style="margin:5px 0;">${row[5]||''} (HN: ${row[4]||''})</h4>
-                <div style="font-size:12px; color:#555;">โทร: ${phoneList.length ? phoneList.join(' / ') : '-'}</div>
+                <div style="font-size:12px; color:#767880;">${row[10]||'-'} | ส่งต่อ: ${fDate(row[2])}</div>
+                <h4 style="margin:6px 0; font-size:16px;">${row[5]||''} (HN: ${row[4]||''})</h4>
+                <div style="font-size:12.5px; color:#555;">โทร: ${phoneList.length ? phoneList.join(' / ') : '-'}</div>
                 <div style="margin-top:8px;">สถานะ: <b>${row[14]||'รอติดตาม'}</b></div>
                 
-                <div style="margin-top:10px; display:flex; gap:5px; flex-wrap:wrap;">
-                  ${primaryPhone ? `<a href="tel:${primaryPhone}" class="btn btn-outline" style="color:#0f9d58; flex:1; justify-content:center; border-color:#0f9d58;"><i class="fa-solid fa-phone"></i> โทรออก</a>` : '<div style="color:gray; font-size:12px; flex:1; text-align:center; padding:8px;">ไม่มีเบอร์โทร</div>'}
-                  ${primaryPhone ? `<a href="https://line.me/R/ti/p/~${primaryPhone}" target="_blank" class="btn btn-outline" style="color:#00b900; flex:1; justify-content:center; border-color:#00b900;"><i class="fa-brands fa-line"></i> Line</a>` : ''}
+                <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
+                  ${primaryPhone ? `<a href="tel:${primaryPhone}" class="btn btn-outline" style="flex:1; justify-content:center;"><i class="fa-solid fa-phone"></i> โทรออก</a>` : '<div style="color:gray; font-size:12px; flex:1; text-align:center; padding:8px;">ไม่มีเบอร์โทร</div>'}
+                  ${primaryPhone ? `<a href="https://line.me/R/ti/p/~${primaryPhone}" target="_blank" class="btn btn-outline" style="flex:1; justify-content:center;"><i class="fa-brands fa-line"></i> Line</a>` : ''}
                 </div>
 
-                <div style="margin-top:10px; color:#d32f2f; font-size:12px; font-weight:bold;"><i class="fa-solid fa-clock-rotate-left"></i> ติดตามล่าสุด: ${row[16] ? fDate(row[16]) : '-'}</div>
-                <button class="btn btn-success" style="margin-top:10px; width:100%" onclick="openTrackModal('${row[0]}')">บันทึกติดตาม</button>
+                <div style="margin-top:10px; color:#767880; font-size:12px;"><i class="fa-solid fa-clock-rotate-left"></i> ติดตามล่าสุด: ${row[16] ? fDate(row[16]) : '-'}</div>
+                <button class="btn btn-primary" style="margin-top:10px; width:100%" onclick="openTrackModal('${row[0]}')">บันทึกติดตาม</button>
               </div>`;
             });
           });
@@ -1501,12 +2092,12 @@
           container.className = 'timeline';
           let html = '';
           groupedData.forEach(group => {
-            html += `<div style="width: 100%; background: #e8f5e9; color: #2e7d32; padding: 10px 15px; font-weight: bold; border-radius: 8px; margin-top: 10px; border-left: 5px solid #2e7d32; box-sizing: border-box;"><i class="fa-regular fa-calendar"></i> ประจำเดือน ${group.label}</div>`;
+            html += `<div style="width: 100%; background: #191a1e; color: #bcb2f6; padding: 10px 16px; font-weight: bold; border-radius: 14px; margin-top: 8px;"><i class="fa-regular fa-calendar"></i> ประจำเดือน ${group.label}</div>`;
             
             group.items.forEach(row => {
               html += `<div class="timeline-item">
-                <div><b>${row[5]||''}</b> (HN: ${row[4]||''}) | ${row[10]||''} | <span style="color:red;">${row[14]||''}</span></div>
-                <div style="font-size:12px; color:gray; margin-top:5px;">ส่งต่อ: ${fDate(row[2])} | ติดตามล่าสุด: ${row[16] ? fDate(row[16]) : '-'}</div>
+                <div><b>${row[5]||''}</b> (HN: ${row[4]||''}) | ${row[10]||''} | <span style="font-weight:700;">${row[14]||'รอติดตาม'}</span></div>
+                <div style="font-size:12px; color:#767880; margin-top:5px;">ส่งต่อ: ${fDate(row[2])} | ติดตามล่าสุด: ${row[16] ? fDate(row[16]) : '-'}</div>
                 <button class="btn btn-success" style="margin-top:10px;" onclick="openTrackModal('${row[0]}')">ติดตาม</button>
               </div>`;
             });
@@ -1584,13 +2175,36 @@
         
         if(type === 'table') {
           cW.style.display='none'; tC.style.display='block';
-          let ht = '<table class="modern-table"><thead><tr><th>ข้อมูล</th><th>จำนวน (ราย)</th></tr></thead><tbody>'; let t=0; for(let p in counts){ ht+=`<tr><td>${p}</td><td>${counts[p]}</td></tr>`; t+=counts[p]; }
-          tC.innerHTML = ht + `<tr style="font-weight:bold; background:#e8eaed;"><td>รวมทั้งหมด</td><td>${t}</td></tr></tbody></table>`;
+          let ht = '<table class="modern-table"><thead><tr><th>ข้อมูล</th><th>จำนวน (ราย)</th></tr></thead><tbody>'; let t=0; for(let p in counts){ ht+=`<tr><td>${p}</td><td><b>${counts[p]}</b></td></tr>`; t+=counts[p]; }
+          tC.innerHTML = ht + `<tr style="font-weight:bold; background:#f4f5f7;"><td>รวมทั้งหมด</td><td>${t}</td></tr></tbody></table>`;
         } else {
           cW.style.display='block'; tC.style.display='none';
           cW.innerHTML = '<canvas id="myChart"></canvas>';
           const ctx = document.getElementById('myChart').getContext('2d');
-          window.myChartInstance = new Chart(ctx, { type: type, data: { labels: Object.keys(counts), datasets: [{ label: 'จำนวน (ราย)', data: Object.values(counts), backgroundColor: ['#1a73e8','#4285f4','#64b5f6','#81c9fa','#aecbfa','#ff9900','#109618','#990099','#0099c6','#dd4477'] }] }, options: { responsive: true, maintainAspectRatio: false }});
+          window.myChartInstance = new Chart(ctx, {
+            type: type,
+            data: {
+              labels: Object.keys(counts),
+              datasets: [{
+                label: 'จำนวน (ราย)',
+                data: Object.values(counts),
+                backgroundColor: ['#d6f36b','#bcb2f6','#34363d','#e5fa94','#d4cefa','#9ecb24','#8b7ee8','#525560','#f3fcc7','#e8e5fc'],
+                borderRadius: type === 'bar' ? 12 : 0,
+                borderColor: type === 'line' ? '#d6f36b' : 'transparent'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { labels: { color: '#e5e7eb', font: { family: 'Sarabun' } } }
+              },
+              scales: type === 'pie' ? {} : {
+                x: { ticks: { color: '#a6a8b0', font: { family: 'Sarabun' } }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                y: { ticks: { color: '#a6a8b0', font: { family: 'Sarabun' } }, grid: { color: 'rgba(255,255,255,0.06)' } }
+              }
+            }
+          });
         }
       } catch(e) {}
     }
