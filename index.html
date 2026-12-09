@@ -590,16 +590,18 @@
       line-height: 1.35;
       box-shadow: 0 0 20px rgba(0,0,0,0.5);
     }
-    .pdf-container * {
+    .pdf-container {
+      width: 794px;
+      min-width: 794px;
+      background: white;
+      color: black;
+      padding: 12px 24px 14px 24px;
+      box-sizing: border-box;
       font-family: 'Sarabun', sans-serif !important;
+      font-size: 11.5px;
+      line-height: 1.3;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
     }
-    .pdf-title { text-align:center; font-weight:bold; font-size:15px; margin-bottom:4px; }
-    .pdf-bold { font-weight: bold; margin-top: 4px; font-size: 12px;}
-    .pdf-line { display: flex; align-items: flex-end; margin-bottom: 2px; white-space: nowrap; width: 100%;}
-    .pdf-dot { border-bottom: 1px dotted #000; display: inline-block; padding: 0 5px; color: #111; font-family: 'Sarabun', sans-serif !important; overflow: hidden; text-overflow: ellipsis;}
-    .pdf-table { width: 100%; border-collapse: collapse; border: 1px solid #000; margin-top: 4px; table-layout: auto;}
-    .pdf-table th, .pdf-table td { border: 1px solid #000; padding: 4px; text-align: left; }
-    .cb { font-size: 12.5px; margin-right: 2px;}
 
     /* Print Mode */
     @media print {
@@ -1362,7 +1364,7 @@
         <div id="pdf-part-1">
           <div class="pdf-title">แบบบันทึกการส่งต่อเพื่อดูแลต่อเนื่อง โรงพยาบาลคอนสาร จังหวัดชัยภูมิ</div>
           <div class="pdf-bold">1.ข้อมูลทั่วไป</div>
-          <div class="pdf-line">ชื่อผู้ป่วย<span class="pdf-dot" id="p_name" style="width:250px;"></span>อายุ<span class="pdf-dot" id="p_age" style="width:30px; text-align:center;"></span>ปี HN<span class="pdf-dot" id="p_hn" style="width:80px; text-align:center;"></span>ตึกผู้ป่วย<span class="pdf-dot" id="p_ward" style="flex:1;"></span></div>
+          <div class="pdf-line">ชื่อผู้ป่วย<span class="pdf-dot" id="p_name" style="width:240px;"></span>อายุ<span class="pdf-dot" id="p_age" style="width:42px; text-align:center;"></span>ปี HN<span class="pdf-dot" id="p_hn" style="width:80px; text-align:center;"></span>ตึกผู้ป่วย<span class="pdf-dot" id="p_ward" style="flex:1;"></span></div>
           <div class="pdf-line">ที่อยู่(หลังจำหน่าย) บ้านเลขที่<span class="pdf-dot" id="p_address" style="flex:1;"></span></div>
           <div class="pdf-line">ผู้ดูแล<span class="pdf-dot" id="p_caregiver" style="width:185px;"></span>เกี่ยวข้องเป็น<span class="pdf-dot" id="p_relation" style="width:105px;"></span>เบอร์โทร 1<span class="pdf-dot" id="p_phone1" style="flex:1;"></span></div>
           <div class="pdf-line">เบอร์โทร 2<span class="pdf-dot" id="p_phone2" style="width:170px;"></span>เบอร์โทร 3<span class="pdf-dot" id="p_phone3" style="flex:1;"></span></div>
@@ -1461,12 +1463,13 @@
             </tr>
           </table>
           
-          <div style="margin-top: 10px; text-align: right; padding-right: 30px; padding-bottom: 10px;">
-            <div>ลงชื่อพยาบาลที่ส่งต่อ ..............................................................</div>
-            <div style="margin-top:2px; margin-right:20px;">( <span id="p_nurse" style="display:inline-block; width:150px; text-align:center;"></span> )</div>
-            <div style="margin-top:2px; margin-right:20px;">ตำแหน่ง <span id="p_pos" style="display:inline-block; width:150px; text-align:center;"></span></div>
+          <div style="margin-top: 8px; display: flex; justify-content: flex-end; padding-right: 16px; padding-bottom: 4px;">
+            <div style="text-align: center; min-width: 240px;">
+              <div>ลงชื่อพยาบาลที่ส่งต่อ ......................................................</div>
+              <div style="margin-top: 2px;">( <span id="p_nurse" style="display: inline-block; min-width: 170px; padding: 0 6px; text-align: center;"></span> )</div>
+              <div style="margin-top: 2px;">ตำแหน่ง <span id="p_pos" style="display: inline-block; min-width: 160px; padding: 0 6px; text-align: center;"></span></div>
+            </div>
           </div>
-        </div>
         
       </div>
     </div>
@@ -2210,8 +2213,8 @@
         try {
             part1.style.display = 'block';
             part2.style.display = 'block';
-            const totalHeight = element.clientHeight;
-            const MAX_HEIGHT_1PAGE = 1100;
+            const totalHeight = element.scrollHeight;
+            const MAX_HEIGHT_1PAGE = 1122;
 
             if (type === 'jpeg' || type === 'both') {
                 const canvasFull = await html2canvas(element, { scale: 2, useCORS: true, logging: false, windowWidth: 794 });
