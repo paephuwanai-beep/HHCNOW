@@ -918,14 +918,14 @@
         <button type="button" id="btn-cancel-edit" class="btn btn-outline" style="display:none;" onclick="cancelEditMode()">ยกเลิกการแก้ไข</button>
       </div>
       
-      <form id="entryForm" onsubmit="handleFormSubmit(event)">
+      <form id="entryForm" novalidate onsubmit="handleFormSubmit(event)">
         <input type="hidden" id="entry_edit_id" value="">
         <div class="section-title">1. ข้อมูลทั่วไป</div>
         <div class="form-grid">
-          <div class="form-group"><label>AN (ดึงจากชีต Admit)</label><div class="input-group"><input type="text" id="f_an" class="input-modern" required><button type="button" class="btn-search" onclick="searchAN()"><i class="fa-solid fa-magnifying-glass"></i></button></div></div>
-          <div class="form-group"><label>วันที่จำหน่าย</label><input type="date" id="f_discharge_date" class="input-modern" required></div>
-          <div class="form-group"><label>ชื่อ-สกุล</label><input type="text" id="f_name" class="input-modern" required></div>
-          <div class="form-group"><label>HN</label><input type="text" id="f_hn" class="input-modern" required></div>
+          <div class="form-group"><label>AN (ดึงจากชีต Admit) <span class="req-star">*</span></label><div class="input-group"><input type="text" id="f_an" class="input-modern" data-label="AN"><button type="button" class="btn-search" onclick="searchAN()"><i class="fa-solid fa-magnifying-glass"></i></button></div></div>
+          <div class="form-group"><label>วันที่จำหน่าย <span class="req-star">*</span></label><input type="date" id="f_discharge_date" class="input-modern" data-label="วันที่จำหน่าย"></div>
+          <div class="form-group"><label>ชื่อ-สกุล <span class="req-star">*</span></label><input type="text" id="f_name" class="input-modern" data-label="ชื่อ-สกุล"></div>
+          <div class="form-group"><label>HN <span class="req-star">*</span></label><input type="text" id="f_hn" class="input-modern" data-label="HN"></div>
           <div class="form-group"><label>อายุ (ปี)</label><input type="text" id="f_age" class="input-modern"></div>
           <div class="form-group"><label>ตึกผู้ป่วย</label><select id="f_ward" class="input-modern"><option value="">-- เลือก --</option><option value="ตึกผู้ป่วยในชาย">ตึกผู้ป่วยในชาย</option><option value="ตึกผู้ป่วยในหญิง">ตึกผู้ป่วยในหญิง</option><option value="ER">ER</option></select></div>
           <div class="form-group full-width"><label>ที่อยู่ (หลังจำหน่าย)</label><input type="text" id="f_address" class="input-modern"></div>
@@ -934,9 +934,9 @@
           <div class="form-group full-width">
             <label>เบอร์โทรศัพท์ (ใส่เฉพาะตัวเลข 9-10 หลัก)</label>
             <div class="phone-grid-3">
-              <div><input type="tel" id="f_phone1" class="input-modern" placeholder="เบอร์โทร 1 (08xxxxxxxx)" pattern="[0-9]{9,10}" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');"></div>
-              <div><input type="tel" id="f_phone2" class="input-modern" placeholder="เบอร์โทร 2 (ถ้ามี)" pattern="[0-9]{9,10}" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');"></div>
-              <div><input type="tel" id="f_phone3" class="input-modern" placeholder="เบอร์โทร 3 (ถ้ามี)" pattern="[0-9]{9,10}" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');"></div>
+              <div><input type="tel" id="f_phone1" class="input-modern" placeholder="เบอร์โทร 1 (08xxxxxxxx)" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');"></div>
+              <div><input type="tel" id="f_phone2" class="input-modern" placeholder="เบอร์โทร 2 (ถ้ามี)" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');"></div>
+              <div><input type="tel" id="f_phone3" class="input-modern" placeholder="เบอร์โทร 3 (ถ้ามี)" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');"></div>
             </div>
           </div>
           <div class="form-group"><label>สิทธิการรักษา</label>
@@ -945,14 +945,14 @@
             </select>
             <input type="text" id="f_right_other" class="input-modern" placeholder="ระบุสิทธิอื่นๆ..." style="display:none; margin-top:6px;">
           </div>
-          <div class="form-group full-width"><label>การวินิจฉัยโรค</label><input type="text" id="f_dx" class="input-modern" required></div>
+          <div class="form-group full-width"><label>การวินิจฉัยโรค <span class="req-star">*</span></label><input type="text" id="f_dx" class="input-modern" data-label="การวินิจฉัยโรค"></div>
           <div class="form-group"><label style="color:#92400e; font-weight:700;">Palliative Care</label><select id="f_palliative" class="input-modern" style="border:1.5px solid #f59e0b; background:#fffbeb;"><option value="ไม่ใช่">ไม่ใช่</option><option value="ใช่">ใช่</option></select></div>
           <div class="form-group"><label style="color:#9a3412; font-weight:700;">IMC</label><select id="f_imc" class="input-modern" style="border:1.5px solid #fb923c; background:#fff7ed;"><option value="ไม่ใช่">ไม่ใช่</option><option value="ใช่">ใช่</option></select></div>
           <div class="form-group"><label>วันที่เข้ารับการรักษา</label><input type="date" id="f_admit_date" class="input-modern"></div>
           <div class="form-group"><label>วันนัด</label><input type="date" id="f_appt_date" class="input-modern"></div>
           <div class="form-group"><label>สถานที่นัด</label><input type="text" id="f_appt_place" class="input-modern"></div>
-          <div class="form-group full-width"><label>สถานบริการที่ติดตามเยี่ยม (รพ.สต.)</label>
-            <select id="f_pcu" class="input-modern" required>
+          <div class="form-group full-width"><label>สถานบริการที่ติดตามเยี่ยม (รพ.สต.) <span class="req-star">*</span></label>
+            <select id="f_pcu" class="input-modern" data-label="สถานบริการที่ติดตามเยี่ยม (รพ.สต.)">
               <option value="">-- เลือก รพ.สต. --</option><option value="รพ.สต.ทุ่งพระ">รพ.สต.ทุ่งพระ</option><option value="รพ.สต.โนนคูณ">รพ.สต.โนนคูณ</option><option value="รพ.สต.ห้วยยาง">รพ.สต.ห้วยยาง</option><option value="รพ.สต.ผาเบียด">รพ.สต.ผาเบียด</option><option value="รพ.สต.ทุ่งลุยลาย">รพ.สต.ทุ่งลุยลาย</option><option value="รพ.สต.หนองหญ้าโก้ง">รพ.สต.หนองหญ้าโก้ง</option><option value="รพ.สต.ดงบัง">รพ.สต.ดงบัง</option><option value="รพ.สต.ทุ่งนาเลา">รพ.สต.ทุ่งนาเลา</option><option value="รพ.สต.ดงกลาง">รพ.สต.ดงกลาง</option><option value="รพ.คอนสาร(ปฐมภูมิ)">รพ.คอนสาร(ปฐมภูมิ)</option>
             </select>
           </div>
@@ -969,7 +969,7 @@
           <div class="form-group"><label>PPS</label><input type="text" id="f_pps" class="input-modern"></div>
           <div class="form-group full-width">
             <label>อาการและอาการแสดง/สภาพผู้ป่วยปัจจุบันและปัญหาสำคัญที่ต้องการส่งต่อ <span class="req-star">*</span></label>
-            <textarea id="f_clinical_status" class="input-modern" rows="3" placeholder="ระบุอาการและอาการแสดง สภาพผู้ป่วยปัจจุบัน และปัญหาสำคัญที่ต้องการส่งต่อ..." required></textarea>
+            <textarea id="f_clinical_status" class="input-modern" rows="3" placeholder="ระบุอาการและอาการแสดง สภาพผู้ป่วยปัจจุบัน และปัญหาสำคัญที่ต้องการส่งต่อ..."></textarea>
           </div>
           <div class="form-group full-width"><label>ยาที่ได้รับวันจำหน่าย</label><textarea id="f_meds" class="input-modern" rows="2"></textarea></div>
         </div>
@@ -1014,7 +1014,7 @@
           </div>
 
           <div class="form-group full-width" style="display:flex; gap:10px; align-items:flex-end; margin-top:10px; flex-wrap:wrap;">
-            <div style="flex:1; min-width:150px;"><label>ผู้บันทึก (พยาบาลที่ส่งต่อ)</label><select id="f_nurse_name" class="input-modern" required><option value="">-- รอโหลดข้อมูล --</option></select></div>
+            <div style="flex:1; min-width:150px;"><label>ผู้บันทึก (พยาบาลที่ส่งต่อ) <span class="req-star">*</span></label><select id="f_nurse_name" class="input-modern"><option value="">-- รอโหลดข้อมูล --</option></select></div>
             <div style="flex:1; min-width:150px;"><label>ตำแหน่ง</label><select id="f_nurse_pos" class="input-modern"><option value="">-- รอโหลดข้อมูล --</option></select></div>
             <button type="button" class="btn btn-outline" style="height:42px;" onclick="openSettingsModal()"><i class="fa-solid fa-gear"></i> ตั้งค่า</button>
           </div>
@@ -1408,7 +1408,12 @@
           body: JSON.stringify({ action: action, data: payloadData }),
           headers: { 'Content-Type': 'text/plain;charset=utf-8' } 
         });
-        return await response.json();
+        const text = await response.text();
+        try {
+          return JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error("รูปแบบข้อมูลจาก Google Sheets ไม่ถูกต้อง: " + text.slice(0, 100));
+        }
       } catch (error) { throw error; }
     }
 
@@ -1590,7 +1595,7 @@
     function toggleRightOther() {
       const r = document.getElementById('f_right').value;
       const txt = document.getElementById('f_right_other');
-      if(r === 'อื่นๆ') { txt.style.display = 'block'; txt.required = true; } else { txt.style.display = 'none'; txt.required = false; }
+      if(r === 'อื่นๆ') { txt.style.display = 'block'; } else { txt.style.display = 'none'; }
     }
 
     function openSettingsModal() { document.getElementById('settingsModal').classList.add('active'); }
@@ -1627,18 +1632,56 @@
       return { p1, p2, p3 };
     }
 
-    async function handleFormSubmit(e) {
-      e.preventDefault();
-      const clinicalStatus = getVal('f_clinical_status').trim();
-      if (!clinicalStatus) {
-        Swal.fire({ icon: 'warning', title: 'กรุณากรอกข้อมูลให้ครบ', text: 'กรุณากรอก อาการและอาการแสดง/สภาพผู้ป่วยปัจจุบันและปัญหาสำคัญที่ต้องการส่งต่อ' });
-        document.getElementById('f_clinical_status').focus();
-        return;
+    function validateEntryForm() {
+      const requiredFields = [
+        { id: 'f_an', name: 'AN' },
+        { id: 'f_discharge_date', name: 'วันที่จำหน่าย' },
+        { id: 'f_name', name: 'ชื่อ-สกุล' },
+        { id: 'f_hn', name: 'HN' },
+        { id: 'f_dx', name: 'การวินิจฉัยโรค' },
+        { id: 'f_pcu', name: 'สถานบริการที่ติดตามเยี่ยม (รพ.สต.)' },
+        { id: 'f_clinical_status', name: 'อาการและอาการแสดง/สภาพผู้ป่วยปัจจุบันและปัญหาสำคัญที่ต้องการส่งต่อ' },
+        { id: 'f_nurse_name', name: 'ผู้บันทึก (พยาบาลที่ส่งต่อ)' }
+      ];
+
+      for (const field of requiredFields) {
+        const el = document.getElementById(field.id);
+        if (!el || !el.value.trim()) {
+          Swal.fire({
+            icon: 'warning',
+            title: 'กรุณากรอกข้อมูลให้ครบ',
+            text: `กรุณาระบุ "${field.name}"`,
+            confirmButtonColor: '#191a1e'
+          }).then(() => {
+            if (el) {
+              el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              el.focus();
+            }
+          });
+          return false;
+        }
       }
+      return true;
+    }
+
+    async function handleFormSubmit(e) {
+      if (e) e.preventDefault();
+      if (!validateEntryForm()) return;
 
       const btn = document.getElementById('btn-main-submit'); 
       const isEditMode = document.getElementById('entry_edit_id').value !== "";
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังประมวลผล...'; btn.disabled = true;
+      const defaultBtnHtml = isEditMode 
+        ? '<i class="fa-solid fa-save"></i> บันทึกการแก้ไข' 
+        : '<i class="fa-solid fa-floppy-disk"></i> บันทึกส่งต่อและแสดงตัวอย่างเอกสาร';
+
+      function resetBtn() {
+        btn.innerHTML = defaultBtnHtml;
+        btn.disabled = false;
+      }
+
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึกข้อมูล...';
+      btn.disabled = true;
+      document.getElementById('loading-overlay').style.display = 'flex';
       
       let rightVal = getVal('f_right'); if(rightVal === 'อื่นๆ') rightVal = getVal('f_right_other');
       const phone1 = getVal('f_phone1');
@@ -1653,7 +1696,7 @@
         dx: getVal('f_dx'), pal: getVal('f_palliative'), imc: getVal('f_imc'), admit_date: getVal('f_admit_date'), discharge_date: getVal('f_discharge_date'),
         appt_date: getVal('f_appt_date'), appt_place: getVal('f_appt_place'), right: rightVal, pcu: getVal('f_pcu'),
         t: getVal('f_t'), pr: getVal('f_pr'), rr: getVal('f_rr'), bp: getVal('f_bp'), bw: getVal('f_bw'), adl: getVal('f_adl'), pps: getVal('f_pps'),
-        clinical_status: clinicalStatus,
+        clinical_status: getVal('f_clinical_status').trim(),
         meds: getVal('f_meds'), selfcare: getRad('f_selfcare'), motor: getVal('f_motor'),
         dev_foley: getChk('c_dev_foley'), dev_ng: getChk('c_dev_ng'), dev_colo: getChk('c_dev_colo'), dev_tt: getChk('c_dev_tt'), dev_wound: getChk('c_dev_wound'), dev_other: getChk('c_dev_other'), dev_other_txt: getVal('f_dev_other_txt'),
         comp_uti: getChk('c_comp_uti'), comp_bed: getChk('c_comp_bed'), comp_pneu: getChk('c_comp_pneu'), comp_other_txt: getVal('f_comp_other_txt'),
@@ -1670,34 +1713,45 @@
         nurse: getVal('f_nurse_name'), pos: getVal('f_nurse_pos')
       };
 
-      if (isEditMode) {
-        formData.id = document.getElementById('entry_edit_id').value;
-        try {
+      try {
+        if (isEditMode) {
+          formData.id = document.getElementById('entry_edit_id').value;
           const res = await serverCall('updateMainDataHHC', formData);
-          if(res.success) { 
+          document.getElementById('loading-overlay').style.display = 'none';
+          if (res && res.success) { 
             Swal.fire({ icon: 'success', title: 'สำเร็จ!', text: 'แก้ไขข้อมูลสำเร็จ', timer: 1500, showConfirmButton: false });
-            cancelEditMode(); loadApp(); 
-          } 
-          else { 
-            Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: res.message });
+            cancelEditMode(); 
+            loadApp(); 
+          } else { 
+            Swal.fire({ icon: 'error', title: 'บันทึกแก้ไขไม่สำเร็จ', text: (res && res.message) || 'ไม่ทราบสาเหตุ' });
             resetBtn(); 
           }
-        } catch(e) { resetBtn(); }
-      } else {
-        try {
+        } else {
           const res = await serverCall('saveDataHHC', formData);
-          if(res.success) { 
+          document.getElementById('loading-overlay').style.display = 'none';
+          if (res && res.success) { 
             document.getElementById('entryForm').reset(); 
-            resetBtn(); 
+            document.getElementById('f_right_other').style.display = 'none';
+            document.getElementById('f_dev_other_txt').style.display = 'none';
+            btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> บันทึกส่งต่อและแสดงตัวอย่างเอกสาร';
+            btn.disabled = false;
             loadApp();
             await generateFiles(formData, null, true);
           } else { 
-            Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: res.message });
+            Swal.fire({ icon: 'error', title: 'บันทึกไม่สำเร็จ', text: (res && res.message) || 'ไม่สามารถบันทึกข้อมูลลงฐานข้อมูลได้' });
             resetBtn(); 
           }
-        } catch(e) { resetBtn(); }
+        }
+      } catch (err) {
+        document.getElementById('loading-overlay').style.display = 'none';
+        Swal.fire({
+          icon: 'error',
+          title: 'การเชื่อมต่อขัดข้อง',
+          text: err && err.message ? err.message : 'ไม่สามารถส่งข้อมูลไปยัง Google Sheets ได้ กรุณาลองใหม่อีกครั้ง',
+          confirmButtonColor: '#191a1e'
+        });
+        resetBtn();
       }
-      function resetBtn() { btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> บันทึกส่งต่อและแสดงตัวอย่างเอกสาร'; btn.disabled = false; }
     }
 
     function editRecord(id) {
