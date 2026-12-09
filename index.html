@@ -5,14 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>IPD3 HHC Cloud</title>
   
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%23191a1e' d='M160 48c0-26.5 21.5-48 48-48h32c26.5 0 48 21.5 48 48v32h32c26.5 0 48 21.5 48 48v32c0 26.5-21.5 48-48 48h-32v32c0 26.5-21.5 48-48 48h-32c-26.5 0-48-21.5-48-48v-32h-32c-26.5 0-48-21.5-48-48v-32c0-26.5 21.5-48 48-48h32V48zM0 384c0-21.2 11.2-40.6 29.3-51.1l74-44.4c8.4-5 19.3-3.6 26.3 3.1l21.2 21.2c5 5 12 7.2 19 6.2l91.1-13c6.8-1 13.9 1.1 19 6.2l87.2 87.2c6.2 6.2 14.6 9.4 23.3 8.8l75.4-5c9-1.2 17.5 4.8 19.3 13.7l9.4 46.8c2.4 12-4.1 23.9-15.6 28l-85.1 30.4c-17.7 6.3-37 7.5-55.5 3.3L237 475.2c-15.8-3.6-30-11.8-41.2-23l-34.9-34.9c-8.8-8.8-21.7-12.3-34-9.3L15.3 434C6.2 436.5 0 428.1 0 418.5V384z'/%3E%3C/svg%3E">
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <!-- โหลดไลบรารีแบบ defer เพื่อไม่ให้หน่วงตอนเปิดแอพ -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
   
   <style>
     :root {
@@ -42,13 +46,97 @@
     }
     .swal2-popup { font-family: 'Google Sans', 'Sarabun', sans-serif !important; border-radius: 22px !important; }
 
+    /* Loading Overlay with Percentage Bar */
+    .loading-overlay {
+      display: flex;
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 26, 30, 0.94);
+      backdrop-filter: blur(8px);
+      z-index: 10050;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      transition: opacity 0.25s ease;
+    }
+    .loading-card {
+      width: 100%;
+      max-width: 360px;
+      background: #222328;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 26px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .loading-icon-wrap {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px auto;
+      border-radius: 18px;
+      background: rgba(214, 243, 107, 0.14);
+      color: #d6f36b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+    .loading-percent {
+      font-size: 34px;
+      font-weight: 700;
+      color: #d6f36b;
+      line-height: 1.1;
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .loading-title {
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 0 14px 0;
+    }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #141518;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 2px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #bcb2f6 0%, #d6f36b 100%);
+      transition: width 0.22s ease-out;
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+      animation: shimmerBar 1.2s infinite;
+    }
+    @keyframes shimmerBar {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .loading-sub {
+      color: #9ca3af;
+      font-size: 12.5px;
+      margin: 12px 0 0 0;
+    }
+
     /* Shell & Layout */
     .content-area {
       flex-grow: 1;
       padding: 24px 28px;
       max-width: 100%;
     }
-    .page { display: none; animation: fadeIn 0.28s ease; }
+    .page { display: none; animation: fadeIn 0.25s ease; }
     .page.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -146,6 +234,13 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
     }
 
     /* Bento Cards */
@@ -420,12 +515,7 @@
     .card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
     .card-actions .btn { flex: 1; justify-content: center; padding: 8px 10px; font-size: 13px; }
 
-    /* Modals & Overlay */
-    .loading-overlay {
-      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(25, 26, 30, 0.92); z-index: 10050;
-      justify-content: center; align-items: center;
-    }
+    /* Modals */
     .modal-overlay {
       display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(25, 26, 30, 0.6); backdrop-filter: blur(4px);
@@ -682,11 +772,18 @@
 </head>
 <body>
 
+  <!-- Loading Overlay with Progress Percentage -->
   <div id="loading-overlay" class="loading-overlay">
-    <div style="text-align:center;">
-      <i class="fa-solid fa-spinner fa-spin" style="font-size: 46px; color: #d6f36b; margin-bottom: 16px;"></i>
-      <h2 style="color: white; font-weight: 500; margin:0;">กำลังประมวลผล...</h2>
-      <p style="color: #a6a8b0; font-size: 14px; margin-top:6px;">กรุณารอสักครู่ ห้ามปิดหน้าจอ</p>
+    <div class="loading-card">
+      <div class="loading-icon-wrap">
+        <i class="fa-solid fa-cloud-arrow-down fa-beat-fade"></i>
+      </div>
+      <div id="loading-percent" class="loading-percent">0%</div>
+      <h2 id="loading-title" class="loading-title">กำลังเชื่อมต่อ กรุณารอสักครู่</h2>
+      <div class="progress-track">
+        <div id="loading-bar-fill" class="progress-fill"></div>
+      </div>
+      <p id="loading-sub" class="loading-sub">ซิงค์ข้อมูล Realtime Online 100% จาก Google Sheets</p>
     </div>
   </div>
 
@@ -723,6 +820,9 @@
       <span style="background:#d6f36b; color:#191a1e; width:28px; height:28px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-size:14px;"><i class="fa-solid fa-hand-holding-medical"></i></span>
       <span>IPD3 HHC</span>
     </div>
+    <button type="button" onclick="refreshOnlineData()" style="background:rgba(255,255,255,0.1); border:none; color:#d6f36b; padding:6px 12px; border-radius:999px; font-size:12px; font-family:inherit; cursor:pointer;">
+      <i class="fa-solid fa-rotate"></i> ซิงค์ล่าสุด
+    </button>
   </header>
 
   <main class="content-area">
@@ -741,6 +841,9 @@
           <i class="fa-solid fa-magnifying-glass" style="color:#767880;"></i>
           <input type="text" placeholder="ค้นหาชื่อผู้ป่วยด่วน..." oninput="quickSearchName(this.value)">
         </div>
+        <button type="button" class="icon-circle-btn" title="รีเฟรชข้อมูลออนไลน์ล่าสุด" onclick="refreshOnlineData()">
+          <i class="fa-solid fa-rotate"></i>
+        </button>
         <button type="button" class="icon-circle-btn" title="บันทึกส่งต่อใหม่" onclick="navigateTo('page-entry')">
           <i class="fa-solid fa-plus"></i>
           <span class="dot-badge"></span>
@@ -756,6 +859,7 @@
           <p class="hero-sub">ภาพรวมสถิติการส่งต่อผู้ป่วยและติดตามเยี่ยมบ้านเครือข่าย รพ.สต.</p>
         </div>
         <div class="pill-date-badge">
+          <span class="live-dot" title="Realtime Online 100%"></span>
           <i class="fa-regular fa-calendar"></i>
           <span id="today-thai-label">วันนี้</span>
         </div>
@@ -922,10 +1026,10 @@
         <input type="hidden" id="entry_edit_id" value="">
         <div class="section-title">1. ข้อมูลทั่วไป</div>
         <div class="form-grid">
-          <div class="form-group"><label>AN (ดึงจากชีต Admit) <span class="req-star">*</span></label><div class="input-group"><input type="text" id="f_an" class="input-modern" data-label="AN"><button type="button" class="btn-search" onclick="searchAN()"><i class="fa-solid fa-magnifying-glass"></i></button></div></div>
-          <div class="form-group"><label>วันที่จำหน่าย <span class="req-star">*</span></label><input type="date" id="f_discharge_date" class="input-modern" data-label="วันที่จำหน่าย"></div>
-          <div class="form-group"><label>ชื่อ-สกุล <span class="req-star">*</span></label><input type="text" id="f_name" class="input-modern" data-label="ชื่อ-สกุล"></div>
-          <div class="form-group"><label>HN <span class="req-star">*</span></label><input type="text" id="f_hn" class="input-modern" data-label="HN"></div>
+          <div class="form-group"><label>AN (ดึงจากชีต Admit) <span class="req-star">*</span></label><div class="input-group"><input type="text" id="f_an" class="input-modern"><button type="button" class="btn-search" onclick="searchAN()"><i class="fa-solid fa-magnifying-glass"></i></button></div></div>
+          <div class="form-group"><label>วันที่จำหน่าย <span class="req-star">*</span></label><input type="date" id="f_discharge_date" class="input-modern"></div>
+          <div class="form-group"><label>ชื่อ-สกุล <span class="req-star">*</span></label><input type="text" id="f_name" class="input-modern"></div>
+          <div class="form-group"><label>HN <span class="req-star">*</span></label><input type="text" id="f_hn" class="input-modern"></div>
           <div class="form-group"><label>อายุ (ปี)</label><input type="text" id="f_age" class="input-modern"></div>
           <div class="form-group"><label>ตึกผู้ป่วย</label><select id="f_ward" class="input-modern"><option value="">-- เลือก --</option><option value="ตึกผู้ป่วยในชาย">ตึกผู้ป่วยในชาย</option><option value="ตึกผู้ป่วยในหญิง">ตึกผู้ป่วยในหญิง</option><option value="ER">ER</option></select></div>
           <div class="form-group full-width"><label>ที่อยู่ (หลังจำหน่าย)</label><input type="text" id="f_address" class="input-modern"></div>
@@ -945,14 +1049,14 @@
             </select>
             <input type="text" id="f_right_other" class="input-modern" placeholder="ระบุสิทธิอื่นๆ..." style="display:none; margin-top:6px;">
           </div>
-          <div class="form-group full-width"><label>การวินิจฉัยโรค <span class="req-star">*</span></label><input type="text" id="f_dx" class="input-modern" data-label="การวินิจฉัยโรค"></div>
+          <div class="form-group full-width"><label>การวินิจฉัยโรค <span class="req-star">*</span></label><input type="text" id="f_dx" class="input-modern"></div>
           <div class="form-group"><label style="color:#92400e; font-weight:700;">Palliative Care</label><select id="f_palliative" class="input-modern" style="border:1.5px solid #f59e0b; background:#fffbeb;"><option value="ไม่ใช่">ไม่ใช่</option><option value="ใช่">ใช่</option></select></div>
           <div class="form-group"><label style="color:#9a3412; font-weight:700;">IMC</label><select id="f_imc" class="input-modern" style="border:1.5px solid #fb923c; background:#fff7ed;"><option value="ไม่ใช่">ไม่ใช่</option><option value="ใช่">ใช่</option></select></div>
           <div class="form-group"><label>วันที่เข้ารับการรักษา</label><input type="date" id="f_admit_date" class="input-modern"></div>
           <div class="form-group"><label>วันนัด</label><input type="date" id="f_appt_date" class="input-modern"></div>
           <div class="form-group"><label>สถานที่นัด</label><input type="text" id="f_appt_place" class="input-modern"></div>
           <div class="form-group full-width"><label>สถานบริการที่ติดตามเยี่ยม (รพ.สต.) <span class="req-star">*</span></label>
-            <select id="f_pcu" class="input-modern" data-label="สถานบริการที่ติดตามเยี่ยม (รพ.สต.)">
+            <select id="f_pcu" class="input-modern">
               <option value="">-- เลือก รพ.สต. --</option><option value="รพ.สต.ทุ่งพระ">รพ.สต.ทุ่งพระ</option><option value="รพ.สต.โนนคูณ">รพ.สต.โนนคูณ</option><option value="รพ.สต.ห้วยยาง">รพ.สต.ห้วยยาง</option><option value="รพ.สต.ผาเบียด">รพ.สต.ผาเบียด</option><option value="รพ.สต.ทุ่งลุยลาย">รพ.สต.ทุ่งลุยลาย</option><option value="รพ.สต.หนองหญ้าโก้ง">รพ.สต.หนองหญ้าโก้ง</option><option value="รพ.สต.ดงบัง">รพ.สต.ดงบัง</option><option value="รพ.สต.ทุ่งนาเลา">รพ.สต.ทุ่งนาเลา</option><option value="รพ.สต.ดงกลาง">รพ.สต.ดงกลาง</option><option value="รพ.คอนสาร(ปฐมภูมิ)">รพ.คอนสาร(ปฐมภูมิ)</option>
             </select>
           </div>
@@ -1373,6 +1477,50 @@
 
     let allData = [];
     let currentPreviewData = null;
+    let progressTimer = null;
+    let currentPct = 0;
+
+    // ควบคุม Loading Overlay & Percentage Bar
+    function setLoader(visible, pct = 0, title = "กำลังเชื่อมต่อ กรุณารอสักครู่", sub = "ซิงค์ข้อมูล Realtime Online 100% จาก Google Sheets") {
+      const overlay = document.getElementById('loading-overlay');
+      const pctEl = document.getElementById('loading-percent');
+      const titleEl = document.getElementById('loading-title');
+      const subEl = document.getElementById('loading-sub');
+      const fillEl = document.getElementById('loading-bar-fill');
+
+      if (!visible) {
+        if (progressTimer) clearInterval(progressTimer);
+        overlay.style.opacity = '0';
+        setTimeout(() => {
+          overlay.style.display = 'none';
+          overlay.style.opacity = '1';
+        }, 220);
+        return;
+      }
+
+      overlay.style.display = 'flex';
+      overlay.style.opacity = '1';
+      currentPct = Math.max(currentPct, Math.min(100, Math.round(pct)));
+      pctEl.innerText = currentPct + '%';
+      fillEl.style.width = currentPct + '%';
+      if (title) titleEl.innerText = title;
+      if (sub) subEl.innerText = sub;
+    }
+
+    function startSmoothProgress(targetPct, title, sub) {
+      if (progressTimer) clearInterval(progressTimer);
+      setLoader(true, currentPct, title, sub);
+      progressTimer = setInterval(() => {
+        if (currentPct < targetPct) {
+          const step = Math.max(1, Math.ceil((targetPct - currentPct) / 6));
+          currentPct = Math.min(targetPct, currentPct + step);
+          document.getElementById('loading-percent').innerText = currentPct + '%';
+          document.getElementById('loading-bar-fill').style.width = currentPct + '%';
+        } else {
+          clearInterval(progressTimer);
+        }
+      }, 90);
+    }
 
     function groupDataByMonth(dataArray) {
       dataArray.sort((a, b) => new Date(b[2]) - new Date(a[2]));
@@ -1401,20 +1549,37 @@
       return sortedKeys.map(key => groups[key]);
     }
 
-    async function serverCall(action, payloadData = {}) {
-      try {
-        const response = await fetch(WEB_APP_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: action, data: payloadData }),
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' } 
-        });
-        const text = await response.text();
-        try {
-          return JSON.parse(text);
-        } catch (parseErr) {
-          throw new Error("รูปแบบข้อมูลจาก Google Sheets ไม่ถูกต้อง: " + text.slice(0, 100));
+    async function serverCall(action, payloadData = {}, onProgress = null) {
+      const response = await fetch(WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: action, data: payloadData }),
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        cache: 'no-store'
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      if (onProgress && response.body) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let receivedBytes = 0;
+        let text = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          receivedBytes += value.byteLength;
+          text += decoder.decode(value, { stream: true });
+          onProgress(receivedBytes);
         }
-      } catch (error) { throw error; }
+        text += decoder.decode();
+        return JSON.parse(text);
+      }
+
+      const text = await response.text();
+      return JSON.parse(text);
     }
 
     function switchPage(pageId, navElement) {
@@ -1537,41 +1702,95 @@
       document.getElementById('pps-result').style.display = 'none';
     }
 
-    window.onload = async () => {
+    function applySettingsToUI(resSettings) {
+      if (!resSettings) return;
+      const ns = document.getElementById('f_nurse_name');
+      const ps = document.getElementById('f_nurse_pos');
+      ns.innerHTML = '<option value="">-- เลือก --</option>' + (resSettings.nurses || []).map(n => `<option value="${n}">${n}</option>`).join('');
+      ps.innerHTML = '<option value="">-- เลือก --</option>' + (resSettings.positions || []).map(p => `<option value="${p}">${p}</option>`).join('');
+      document.getElementById('set_nurses').value = (resSettings.nurses || []).join('\n');
+      document.getElementById('set_positions').value = (resSettings.positions || []).join('\n');
+    }
+
+    async function initialBootLoad() {
+      currentPct = 5;
+      startSmoothProgress(55, "กำลังเชื่อมต่อ กรุณารอสักครู่", "กำลังดึงข้อมูลผู้ป่วยจาก Google Sheets แบบ Realtime...");
+
+      try {
+        // ดึงข้อมูลหลัก (getAllData) และตั้งค่ารายชื่อ (getSettings) พร้อมกันแบบ Parallel
+        const settingsPromise = serverCall('getSettings')
+          .then(res => applySettingsToUI(res))
+          .catch(() => {});
+
+        const resData = await serverCall('getAllData', {}, (bytes) => {
+          const kb = (bytes / 1024).toFixed(1);
+          const streamPct = Math.min(82, 55 + Math.floor(bytes / 2048));
+          if (streamPct > currentPct) {
+            if (progressTimer) clearInterval(progressTimer);
+            setLoader(true, streamPct, "กำลังดาวน์โหลดข้อมูลออนไลน์...", `รับข้อมูลแล้ว ${kb} KB (Realtime Online 100%)`);
+          }
+        });
+
+        if (progressTimer) clearInterval(progressTimer);
+        setLoader(true, 90, "กำลังจัดเตรียมหน้าจอ...", "อัปเดตสถิติและรายการส่งต่อ");
+
+        if (resData) {
+          allData = resData.data || [];
+          updateKPIs();
+          await new Promise(resolve => requestAnimationFrame(() => {
+            updateChart();
+            resolve();
+          }));
+        }
+
+        setLoader(true, 100, "ซิงค์ข้อมูลเสร็จสมบูรณ์", "พร้อมใช้งาน Realtime Online 100%");
+        setTimeout(() => setLoader(false), 180);
+
+        // เตรียมข้อมูลหน้ารายงานและติดตามในเฟรมถัดไปไม่ให้หน่วงตอนเปิดหน้าแรก
+        requestAnimationFrame(() => {
+          filterData();
+          filterTracking();
+        });
+        await settingsPromise;
+      } catch (e) {
+        setLoader(false);
+        alert("การเชื่อมต่อฐานข้อมูลล้มเหลว กรุณาตรวจสอบอินเทอร์เน็ตหรือ Web App URL");
+      }
+    }
+
+    async function refreshOnlineData() {
+      currentPct = 10;
+      startSmoothProgress(75, "กำลังซิงค์ข้อมูลล่าสุด...", "ดึงข้อมูลใหม่จาก Google Sheets แบบ Realtime 100%");
+      try {
+        const res = await serverCall('getAllData');
+        if (progressTimer) clearInterval(progressTimer);
+        setLoader(true, 95, "กำลังอัปเดตหน้าจอ...", "จัดเรียงข้อมูลล่าสุด");
+        allData = res.data || [];
+        updateKPIs();
+        filterData();
+        filterTracking();
+        updateChart();
+        setLoader(true, 100, "อัปเดตข้อมูลล่าสุดแล้ว", "Realtime Online 100%");
+        setTimeout(() => setLoader(false), 160);
+      } catch (e) {
+        setLoader(false);
+        alert("ไม่สามารถซิงค์ข้อมูลได้ กรุณาลองใหม่อีกครั้ง");
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
       const todayEl = document.getElementById('today-thai-label');
       if (todayEl) {
         todayEl.innerText = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
       }
-
-      document.getElementById('loading-overlay').style.display = 'flex';
-      
-      try {
-        serverCall('initApp').catch(e => console.log(e));
-        const [resSettings, resData] = await Promise.all([
-          serverCall('getSettings'),
-          serverCall('getAllData')
-        ]);
-        
-        if(resSettings) {
-          const ns = document.getElementById('f_nurse_name'); const ps = document.getElementById('f_nurse_pos');
-          ns.innerHTML = '<option value="">-- เลือก --</option>' + (resSettings.nurses || []).map(n => `<option value="${n}">${n}</option>`).join('');
-          ps.innerHTML = '<option value="">-- เลือก --</option>' + (resSettings.positions || []).map(p => `<option value="${p}">${p}</option>`).join('');
-          document.getElementById('set_nurses').value = (resSettings.nurses || []).join('\n'); 
-          document.getElementById('set_positions').value = (resSettings.positions || []).join('\n');
-        }
-        
-        if(resData) {
-          allData = resData.data || []; 
-          updateKPIs();
-          filterData(); filterTracking(); updateChart();
-        }
-      } catch(e) { alert("การเชื่อมต่อฐานข้อมูลล้มเหลว ตรวจสอบ Web App URL"); }
-      
-      document.getElementById('loading-overlay').style.display = 'none';
-
       const devOther = document.getElementById('c_dev_other');
-      if(devOther) devOther.addEventListener('change', e => { document.getElementById('f_dev_other_txt').style.display = e.target.checked ? 'block' : 'none'; });
-    };
+      if (devOther) {
+        devOther.addEventListener('change', e => {
+          document.getElementById('f_dev_other_txt').style.display = e.target.checked ? 'block' : 'none';
+        });
+      }
+      initialBootLoad();
+    });
 
     async function loadApp() {
       try {
@@ -1585,10 +1804,7 @@
     async function loadSettings() {
       try {
         const res = await serverCall('getSettings');
-        const ns = document.getElementById('f_nurse_name'); const ps = document.getElementById('f_nurse_pos');
-        ns.innerHTML = '<option value="">-- เลือก --</option>' + res.nurses.map(n => `<option value="${n}">${n}</option>`).join('');
-        ps.innerHTML = '<option value="">-- เลือก --</option>' + res.positions.map(p => `<option value="${p}">${p}</option>`).join('');
-        document.getElementById('set_nurses').value = res.nurses.join('\n'); document.getElementById('set_positions').value = res.positions.join('\n');
+        applySettingsToUI(res);
       } catch(e) {}
     }
 
@@ -1602,9 +1818,18 @@
     function closeSettingsModal() { document.getElementById('settingsModal').classList.remove('active'); }
     async function saveSettingsData() {
       const n = document.getElementById('set_nurses').value; const p = document.getElementById('set_positions').value;
-      document.getElementById('loading-overlay').style.display = 'flex';
-      try { await serverCall('saveSettings', { nursesText: n, positionsText: p }); alert('บันทึกสำเร็จ'); closeSettingsModal(); await loadSettings(); } catch(e) {}
-      document.getElementById('loading-overlay').style.display = 'none';
+      currentPct = 20;
+      startSmoothProgress(85, "กำลังบันทึกรายชื่อ...", "ส่งข้อมูลไปยัง Google Sheets");
+      try {
+        await serverCall('saveSettings', { nursesText: n, positionsText: p });
+        setLoader(true, 100, "บันทึกสำเร็จ", "อัปเดตรายชื่อเรียบร้อย");
+        setTimeout(() => setLoader(false), 180);
+        closeSettingsModal();
+        await loadSettings();
+      } catch(e) {
+        setLoader(false);
+        alert("บันทึกรายชื่อไม่สำเร็จ");
+      }
     }
 
     async function searchAN() {
@@ -1681,7 +1906,8 @@
 
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึกข้อมูล...';
       btn.disabled = true;
-      document.getElementById('loading-overlay').style.display = 'flex';
+      currentPct = 15;
+      startSmoothProgress(85, "กำลังบันทึกข้อมูลออนไลน์...", "ส่งข้อมูลขึ้น Google Sheets แบบ Realtime 100%");
       
       let rightVal = getVal('f_right'); if(rightVal === 'อื่นๆ') rightVal = getVal('f_right_other');
       const phone1 = getVal('f_phone1');
@@ -1717,19 +1943,22 @@
         if (isEditMode) {
           formData.id = document.getElementById('entry_edit_id').value;
           const res = await serverCall('updateMainDataHHC', formData);
-          document.getElementById('loading-overlay').style.display = 'none';
-          if (res && res.success) { 
+          if (res && res.success) {
+            setLoader(true, 100, "บันทึกการแก้ไขสำเร็จ", "ซิงค์ข้อมูลล่าสุดเรียบร้อย");
+            setTimeout(() => setLoader(false), 180);
             Swal.fire({ icon: 'success', title: 'สำเร็จ!', text: 'แก้ไขข้อมูลสำเร็จ', timer: 1500, showConfirmButton: false });
             cancelEditMode(); 
             loadApp(); 
           } else { 
+            setLoader(false);
             Swal.fire({ icon: 'error', title: 'บันทึกแก้ไขไม่สำเร็จ', text: (res && res.message) || 'ไม่ทราบสาเหตุ' });
             resetBtn(); 
           }
         } else {
           const res = await serverCall('saveDataHHC', formData);
-          document.getElementById('loading-overlay').style.display = 'none';
-          if (res && res.success) { 
+          if (res && res.success) {
+            setLoader(true, 100, "บันทึกข้อมูลสำเร็จ", "กำลังเปิดตัวอย่างเอกสาร A4");
+            setTimeout(() => setLoader(false), 180);
             document.getElementById('entryForm').reset(); 
             document.getElementById('f_right_other').style.display = 'none';
             document.getElementById('f_dev_other_txt').style.display = 'none';
@@ -1738,12 +1967,13 @@
             loadApp();
             await generateFiles(formData, null, true);
           } else { 
+            setLoader(false);
             Swal.fire({ icon: 'error', title: 'บันทึกไม่สำเร็จ', text: (res && res.message) || 'ไม่สามารถบันทึกข้อมูลลงฐานข้อมูลได้' });
             resetBtn(); 
           }
         }
       } catch (err) {
-        document.getElementById('loading-overlay').style.display = 'none';
+        setLoader(false);
         Swal.fire({
           icon: 'error',
           title: 'การเชื่อมต่อขัดข้อง',
@@ -1907,9 +2137,9 @@
 
     async function sharePreviewDoc() {
       if (!currentPreviewData) return;
-      const overlay = document.getElementById('loading-overlay');
-      overlay.style.display = 'flex';
-      await new Promise(r => setTimeout(r, 200));
+      currentPct = 25;
+      startSmoothProgress(85, "กำลังเตรียมไฟล์สำหรับแชร์...", "สร้างรูปภาพความละเอียดสูง");
+      await new Promise(r => setTimeout(r, 150));
 
       const element = document.getElementById('pdf-template');
       const safeName = currentPreviewData.name ? currentPreviewData.name.replace(/\s+/g, '_') : 'ไม่ระบุชื่อ';
@@ -1921,7 +2151,8 @@
         const blob = await new Promise(resolve => canvasFull.toBlob(resolve, 'image/jpeg', 0.95));
         const file = new File([blob], fileName, { type: 'image/jpeg' });
 
-        overlay.style.display = 'none';
+        setLoader(true, 100, "พร้อมแชร์เอกสาร", "");
+        setTimeout(() => setLoader(false), 120);
 
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
@@ -1942,7 +2173,7 @@
           });
         }
       } catch (e) {
-        overlay.style.display = 'none';
+        setLoader(false);
         if (e && e.name !== 'AbortError') {
           alert('ไม่สามารถแชร์ไฟล์ได้: ' + e);
         }
@@ -1963,10 +2194,10 @@
            return; 
         }
 
-        const overlay = document.getElementById('loading-overlay');
-        overlay.style.display = 'flex';
+        currentPct = 20;
+        startSmoothProgress(85, "กำลังสร้างไฟล์เอกสาร...", type === 'pdf' ? "จัดหน้า PDF ขนาด A4" : "สร้างรูปภาพ JPEG ความคมชัดสูง");
 
-        await new Promise(r => setTimeout(r, 400));
+        await new Promise(r => setTimeout(r, 250));
 
         const element = document.getElementById('pdf-template');
         const part1 = document.getElementById('pdf-part-1');
@@ -2026,9 +2257,10 @@
         if (!keepPreviewOpen) {
           wrapper.style.display = 'none';
         }
-        overlay.style.display = 'none';
+        setLoader(true, 100, "ดาวน์โหลดเสร็จสมบูรณ์", "");
+        setTimeout(() => setLoader(false), 150);
       } catch(e) { 
-        document.getElementById('loading-overlay').style.display = 'none'; 
+        setLoader(false);
         if (!keepPreviewOpen) {
           document.getElementById('pdf-wrapper').style.display = 'none'; 
         }
@@ -2148,11 +2380,16 @@
         cancelButtonText: 'ยกเลิก'
       }).then(async (result) => {
         if (result.isConfirmed) {
+          currentPct = 20;
+          startSmoothProgress(85, "กำลังลบข้อมูล...", "อัปเดตฐานข้อมูล Google Sheets");
           try { 
             await serverCall('deleteRowData', { id: id }); 
+            setLoader(true, 100, "ลบข้อมูลแล้ว", "");
+            setTimeout(() => setLoader(false), 150);
             Swal.fire({ icon: 'success', title: 'ลบข้อมูลแล้ว', timer: 1500, showConfirmButton: false });
             loadApp(); 
           } catch(e) { 
+            setLoader(false);
             Swal.fire({ icon: 'error', title: 'ผิดพลาด', text: 'ไม่สามารถลบข้อมูลได้' });
           }
         }
@@ -2278,20 +2515,29 @@
     
     async function submitTrackData(e) {
       e.preventDefault(); 
-      document.getElementById('loading-overlay').style.display = 'flex';
+      currentPct = 20;
+      startSmoothProgress(85, "กำลังบันทึกผลติดตาม...", "ส่งข้อมูลไปยัง Google Sheets");
       try {
         await serverCall('updateTrackingData', { 
           id: document.getElementById('track-id').value, trackDate: document.getElementById('track-date-input').value, 
           follower: document.getElementById('track-follower').value, status: document.getElementById('track-status-input').value, 
           reason: document.getElementById('track-reason').value, result: document.getElementById('track-result').value 
         });
+        setLoader(true, 100, "บันทึกผลติดตามสำเร็จ", "");
+        setTimeout(() => setLoader(false), 150);
         closeTrackModal(); await loadApp();
-      } catch(e) { alert("บันทึกล้มเหลว"); }
-      document.getElementById('loading-overlay').style.display = 'none';
+      } catch(e) {
+        setLoader(false);
+        alert("บันทึกล้มเหลว");
+      }
     }
 
     function updateChart() {
       try {
+        if (typeof Chart === 'undefined') {
+          setTimeout(updateChart, 120);
+          return;
+        }
         const type = document.getElementById('chart-type').value; 
         const dim = document.getElementById('chart-dim').value;
         const sVal = document.getElementById('dash-start').value; const eVal = document.getElementById('dash-end').value;
