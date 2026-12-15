@@ -576,29 +576,44 @@
       padding: 0 12px 30px 12px;
     }
 
-    /* PDF Template (A4 Print Format - คงฟอนต์ Sarabun เดิม) */
+    /* PDF Template (A4 Print Format - ล็อกขนาดตายตัว 794px ทุกอุปกรณ์/ทุกการซูม) */
     .pdf-container {
-      width: 794px;
-      min-width: 794px;
-      background: white;
-      color: black;
-      padding: 12px 24px 14px 24px;
+      width: 794px !important;
+      min-width: 794px !important;
+      max-width: 794px !important;
+      flex-shrink: 0;
+      background: #ffffff;
+      color: #000000;
+      padding: 14px 24px 16px 24px;
       box-sizing: border-box;
       font-family: 'Sarabun', sans-serif !important;
       font-size: 11.5px;
-      line-height: 1.3;
+      line-height: 1.32;
       box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
     }
     .pdf-container * {
       font-family: 'Sarabun', sans-serif !important;
+      box-sizing: border-box;
+    }
+    .pdf-container.compact-fit {
+      padding: 10px 22px 10px 22px;
+      font-size: 10.8px;
+      line-height: 1.24;
+    }
+    .pdf-container.compact-fit .pdf-table th,
+    .pdf-container.compact-fit .pdf-table td {
+      padding: 3px 4px;
     }
     .pdf-title { text-align:center; font-weight:bold; font-size:15px; margin-bottom:4px; }
     .pdf-bold { font-weight: bold; margin-top: 4px; font-size: 12px;}
-    .pdf-line { display: flex; align-items: flex-end; margin-bottom: 2px; white-space: nowrap; width: 100%;}
-    .pdf-dot { border-bottom: 1px dotted #000; display: inline-block; padding: 0 5px; color: #111; font-family: 'Sarabun', sans-serif !important; overflow: hidden; text-overflow: ellipsis;}
-    .pdf-table { width: 100%; border-collapse: collapse; border: 1px solid #000; margin-top: 4px; table-layout: auto;}
-    .pdf-table th, .pdf-table td { border: 1px solid #000; padding: 4px; text-align: left; }
-    .cb { font-size: 12.5px; margin-right: 2px;}
+    .pdf-line { display: flex; align-items: flex-end; gap: 4px; margin-bottom: 3px; white-space: nowrap; width: 100%; }
+    .pdf-line > span:not(.pdf-dot) { flex-shrink: 0; }
+    .pdf-dot { border-bottom: 1px dotted #000; display: inline-block; padding: 0 5px; color: #111; font-family: 'Sarabun', sans-serif !important; overflow: hidden; text-overflow: ellipsis; min-height: 16px; }
+    .pdf-table { width: 100%; border-collapse: collapse; border: 1px solid #000; margin-top: 4px; table-layout: fixed; }
+    .pdf-table th, .pdf-table td { border: 1px solid #000; padding: 4px 5px; text-align: left; word-wrap: break-word; overflow-wrap: break-word; }
+    .cb { font-size: 12.5px; margin-right: 2px; line-height: 1.1; }
 
     /* Print Mode */
     @media print {
@@ -630,6 +645,7 @@
       #pdf-template {
         width: 100% !important;
         min-width: 100% !important;
+        max-width: 100% !important;
         box-shadow: none !important;
         padding: 0 !important;
         margin: 0 !important;
@@ -1361,10 +1377,24 @@
         <div id="pdf-part-1">
           <div class="pdf-title">แบบบันทึกการส่งต่อเพื่อดูแลต่อเนื่อง โรงพยาบาลคอนสาร จังหวัดชัยภูมิ</div>
           <div class="pdf-bold">1.ข้อมูลทั่วไป</div>
-          <div class="pdf-line">ชื่อผู้ป่วย<span class="pdf-dot" id="p_name" style="width:240px;"></span>อายุ<span class="pdf-dot" id="p_age" style="width:42px; text-align:center;"></span>ปี HN<span class="pdf-dot" id="p_hn" style="width:80px; text-align:center;"></span>ตึกผู้ป่วย<span class="pdf-dot" id="p_ward" style="flex:1;"></span></div>
-          <div class="pdf-line">ที่อยู่(หลังจำหน่าย) บ้านเลขที่<span class="pdf-dot" id="p_address" style="flex:1;"></span></div>
-          <div class="pdf-line">ผู้ดูแล<span class="pdf-dot" id="p_caregiver" style="width:185px;"></span>เกี่ยวข้องเป็น<span class="pdf-dot" id="p_relation" style="width:105px;"></span>เบอร์โทร 1<span class="pdf-dot" id="p_phone1" style="flex:1;"></span></div>
-          <div class="pdf-line">เบอร์โทร 2<span class="pdf-dot" id="p_phone2" style="width:170px;"></span>เบอร์โทร 3<span class="pdf-dot" id="p_phone3" style="flex:1;"></span></div>
+          <div class="pdf-line">
+            <span>ชื่อผู้ป่วย</span><span class="pdf-dot" id="p_name" style="flex:1; min-width:180px;"></span>
+            <span>อายุ</span><span class="pdf-dot" id="p_age" style="width:45px; text-align:center;"></span><span>ปี</span>
+            <span>HN</span><span class="pdf-dot" id="p_hn" style="width:85px; text-align:center;"></span>
+            <span>ตึกผู้ป่วย</span><span class="pdf-dot" id="p_ward" style="width:145px;"></span>
+          </div>
+          <div class="pdf-line">
+            <span>ที่อยู่(หลังจำหน่าย) บ้านเลขที่</span><span class="pdf-dot" id="p_address" style="flex:1;"></span>
+          </div>
+          <div class="pdf-line">
+            <span>ผู้ดูแล</span><span class="pdf-dot" id="p_caregiver" style="width:185px;"></span>
+            <span>เกี่ยวข้องเป็น</span><span class="pdf-dot" id="p_relation" style="width:105px;"></span>
+            <span>เบอร์โทร 1</span><span class="pdf-dot" id="p_phone1" style="flex:1;"></span>
+          </div>
+          <div class="pdf-line">
+            <span>เบอร์โทร 2</span><span class="pdf-dot" id="p_phone2" style="width:180px;"></span>
+            <span>เบอร์โทร 3</span><span class="pdf-dot" id="p_phone3" style="flex:1;"></span>
+          </div>
 
           <div class="pdf-line" style="gap: 6px; align-items: center;">
             <span style="white-space:nowrap;">การวินิจฉัยโรค</span>
@@ -1383,8 +1413,15 @@
             </span>
           </div>
 
-          <div class="pdf-line">วันที่เข้ารับการรักษาในโรงพยาบาล<span class="pdf-dot" id="p_admit" style="width:120px;"></span>วันที่จำหน่าย<span class="pdf-dot" id="p_disdate" style="flex:1;"></span></div>
-          <div class="pdf-line">วันนัด<span class="pdf-dot" id="p_appt" style="width:120px;"></span>สถานที่นัด<span class="pdf-dot" id="p_place" style="width:120px;"></span>สิทธิการรักษา<span class="pdf-dot" id="p_right" style="flex:1;"></span></div>
+          <div class="pdf-line">
+            <span>วันที่เข้ารับการรักษาในโรงพยาบาล</span><span class="pdf-dot" id="p_admit" style="width:120px; text-align:center;"></span>
+            <span>วันที่จำหน่าย</span><span class="pdf-dot" id="p_disdate" style="flex:1; text-align:center;"></span>
+          </div>
+          <div class="pdf-line">
+            <span>วันนัด</span><span class="pdf-dot" id="p_appt" style="width:110px; text-align:center;"></span>
+            <span>สถานที่นัด</span><span class="pdf-dot" id="p_place" style="width:125px;"></span>
+            <span>สิทธิการรักษา</span><span class="pdf-dot" id="p_right" style="flex:1;"></span>
+          </div>
           
           <div class="pdf-line" style="margin-top: 4px; margin-bottom: 4px; padding: 4px 8px; border: 2px solid #000; background-color: #f0f0f0; border-radius: 6px; align-items: center;">
             <span style="font-size: 13px; font-weight: bold; text-decoration: underline;">หน่วยงานที่รับช่วงดูแลต่อ</span>
@@ -1393,20 +1430,28 @@
           </div>
 
           <div class="pdf-bold">2.สรุปสภาพผู้ป่วยที่สำคัญก่อนส่งต่อ</div>
-          <div class="pdf-line">V/S: T<span class="pdf-dot" id="p_t" style="width:40px;"></span>PR<span class="pdf-dot" id="p_pr" style="width:40px;"></span>RR<span class="pdf-dot" id="p_rr" style="width:40px;"></span>BP<span class="pdf-dot" id="p_bp" style="width:70px;"></span>BW<span class="pdf-dot" id="p_bw" style="width:40px;"></span>ADL<span class="pdf-dot" id="p_adl" style="width:50px;"></span>PPS<span class="pdf-dot" id="p_pps" style="flex:1;"></span></div>
+          <div class="pdf-line">
+            <span>V/S: T</span><span class="pdf-dot" id="p_t" style="width:42px; text-align:center;"></span>
+            <span>PR</span><span class="pdf-dot" id="p_pr" style="width:42px; text-align:center;"></span>
+            <span>RR</span><span class="pdf-dot" id="p_rr" style="width:42px; text-align:center;"></span>
+            <span>BP</span><span class="pdf-dot" id="p_bp" style="width:72px; text-align:center;"></span>
+            <span>BW</span><span class="pdf-dot" id="p_bw" style="width:42px; text-align:center;"></span>
+            <span>ADL</span><span class="pdf-dot" id="p_adl" style="width:52px; text-align:center;"></span>
+            <span>PPS</span><span class="pdf-dot" id="p_pps" style="flex:1; text-align:center;"></span>
+          </div>
 
           <div style="margin-top:4px; width:100%;">
             <div style="font-weight:bold; margin-bottom:2px;">อาการและอาการแสดง/สภาพผู้ป่วยปัจจุบันและปัญหาสำคัญที่ต้องการส่งต่อ:</div>
-            <div class="pdf-dot" id="p_clinical_status" style="display:block; width:100%; box-sizing:border-box; white-space:normal; line-height:1.4; min-height:20px; padding-left:8px;"></div>
+            <div class="pdf-dot" id="p_clinical_status" style="display:block; width:100%; box-sizing:border-box; white-space:pre-wrap; word-break:break-word; line-height:1.38; min-height:20px; padding-left:8px;"></div>
           </div>
           
           <div style="margin-top:4px; width:100%;">
             <div style="font-weight:bold; margin-bottom:2px;">3.ยาที่ได้รับวันจำหน่าย:</div>
-            <div class="pdf-dot" id="p_meds_all" style="display:block; width:100%; box-sizing:border-box; white-space:normal; line-height:1.4; min-height:20px; padding-left:8px;"></div>
+            <div class="pdf-dot" id="p_meds_all" style="display:block; width:100%; box-sizing:border-box; white-space:pre-wrap; word-break:break-word; line-height:1.38; min-height:20px; padding-left:8px;"></div>
           </div>
         </div>
 
-        <div id="pdf-part-2" style="margin-top: 4px;">
+        <div id="pdf-part-2" style="margin-top: 5px;">
           <table class="pdf-table">
             <tr><th style="width:50%;">ปัญหาและความต้องการก่อนจำหน่าย</th><th style="width:50%;">กิจกรรมการพยาบาล/คำแนะนำ</th></tr>
             <tr>
@@ -1422,21 +1467,21 @@
                 <div style="padding-left:5px; margin-top:1px;"><span id="p_d_wound" class="cb">☐</span> มีแผล</div>
                 <div style="padding-left:5px; margin-top:1px; display:flex; align-items:flex-end;"><span id="p_d_oth" class="cb">☐</span> <span style="margin:0 5px;">อื่นๆ ระบุ</span> <span class="pdf-dot" id="p_d_oth_t" style="flex:1;"></span></div>
                 <div style="margin-top:2px;">3. ภาวะแทรกซ้อน <span id="p_c_uti" class="cb">☐</span> UTI <span id="p_c_bed" class="cb">☐</span> Bed sore <span id="p_c_pneu" class="cb">☐</span> pneumonia</div>
-                <div>อื่นๆ ระบุ <span class="pdf-dot" id="p_c_oth" style="width:80%;"></span></div>
+                <div>อื่นๆ ระบุ <span class="pdf-dot" id="p_c_oth" style="width:78%;"></span></div>
                 <div style="margin-top:2px;">4. สภาพจิตใจ <span id="p_m_no" class="cb">☐</span> ไม่มี <span id="p_m_yes" class="cb">☐</span> มีปัญหา ระบุ <span class="pdf-dot" id="p_m_txt" style="width:80px;"></span></div>
                 <div style="margin-top:2px;">5. ปัญหาอื่นๆ (ระบุปัญหาที่ต้องการให้ดูแลที่บ้าน)</div>
                 <div style="display:flex; justify-content:space-between; padding-left:5px;"><div><span id="p_pr_1" class="cb">☐</span> การรับรู้ภาวะโรค</div><div><span id="p_pr_2" class="cb">☐</span> การรับประทานอาหาร</div></div>
                 <div style="display:flex; justify-content:space-between; padding-left:5px;"><div><span id="p_pr_3" class="cb">☐</span> การใช้ยา</div><div><span id="p_pr_4" class="cb">☐</span> การออกกำลังกาย</div></div>
                 <div style="display:flex; justify-content:space-between; padding-left:5px;"><div><span id="p_pr_5" class="cb">☐</span> กายภาพบำบัด</div><div><span id="p_pr_6" class="cb">☐</span> การสังเกตอาการผิดปกติ</div></div>
                 <div style="display:flex; justify-content:space-between; padding-left:5px;"><div><span id="p_pr_7" class="cb">☐</span> การมาตรวจตามนัด</div><div><span id="p_pr_8" class="cb">☐</span> การดูแลกิจวัตรประจำวัน</div></div>
-                <div>อื่นๆระบุ <span class="pdf-dot" id="p_pr_oth" style="width:80%;"></span></div>
+                <div>อื่นๆระบุ <span class="pdf-dot" id="p_pr_oth" style="width:78%;"></span></div>
 
                 <div style="border: 2px solid #d32f2f; padding: 4px; margin-top: 4px; border-radius: 4px;">
                   <div style="display: flex; align-items: flex-end; margin-bottom: 4px;">
                     <span id="p_wound_care_cb" class="cb">☐</span><span style="margin-left: 2px;">การดูแลแผลต่อเนื่อง (ระบุแผล)</span>
                     <span class="pdf-dot" id="p_wound_care_txt" style="flex: 1; margin-left: 5px;"></span>
                   </div>
-                  <div style="padding-left: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">
+                  <div style="padding-left: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">
                     <span style="font-weight: bold; margin-right: 2px;">ชุดทำแผล :</span>
                     <span id="p_kit_no" class="cb">☐</span> ไม่ต้องการ
                     <span id="p_kit_yes" class="cb" style="margin-left: 2px;">☐</span> ต้องการ(จำนวน)
@@ -1481,7 +1526,6 @@
     let progressTimer = null;
     let currentPct = 0;
 
-    // ควบคุม Loading Overlay & Percentage Bar
     function setLoader(visible, pct = 0, title = "กำลังเชื่อมต่อ กรุณารอสักครู่", sub = "ซิงค์ข้อมูล Realtime Online 100% จาก Google Sheets") {
       const overlay = document.getElementById('loading-overlay');
       const pctEl = document.getElementById('loading-percent');
@@ -2134,6 +2178,54 @@
       await generateFiles(currentPreviewData, type, false, true);
     }
 
+    // ฟังก์ชันกลางสำหรับเรนเดอร์ภาพ A4 ให้ได้ขนาดและสัดส่วนมาตรฐาน 100% ทุกเครื่อง (ไม่สน Windows Zoom / DevicePixelRatio)
+    async function captureNormalizedCanvas(targetEl) {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+      const exactWidth = 794;
+      const exactHeight = Math.ceil(targetEl.getBoundingClientRect().height || targetEl.scrollHeight);
+
+      return await html2canvas(targetEl, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        logging: false,
+        backgroundColor: '#ffffff',
+        width: exactWidth,
+        height: exactHeight,
+        windowWidth: exactWidth,
+        windowHeight: exactHeight,
+        scrollX: 0,
+        scrollY: 0,
+        x: 0,
+        y: 0,
+        onclone: (clonedDoc) => {
+          const clonedEl = clonedDoc.getElementById('pdf-template');
+          const clonedWrapper = clonedDoc.getElementById('pdf-wrapper');
+          if (clonedWrapper) {
+            clonedWrapper.style.position = 'static';
+            clonedWrapper.style.display = 'block';
+            clonedWrapper.style.padding = '0';
+            clonedWrapper.style.margin = '0';
+            clonedWrapper.style.overflow = 'visible';
+            clonedWrapper.style.background = '#ffffff';
+          }
+          if (clonedEl) {
+            clonedEl.style.width = exactWidth + 'px';
+            clonedEl.style.minWidth = exactWidth + 'px';
+            clonedEl.style.maxWidth = exactWidth + 'px';
+            clonedEl.style.margin = '0';
+            clonedEl.style.boxShadow = 'none';
+            clonedEl.style.transform = 'none';
+            clonedEl.style.zoom = '1';
+          }
+        }
+      });
+    }
+
     async function sharePreviewDoc() {
       if (!currentPreviewData) return;
       currentPct = 25;
@@ -2146,7 +2238,7 @@
       const fileName = `ดูแลต่อเนื่อง_${safeName}_${thDateStr}.jpg`;
 
       try {
-        const canvasFull = await html2canvas(element, { scale: 2, useCORS: true, logging: false, windowWidth: 794 });
+        const canvasFull = await captureNormalizedCanvas(element);
         const blob = await new Promise(resolve => canvasFull.toBlob(resolve, 'image/jpeg', 0.95));
         const file = new File([blob], fileName, { type: 'image/jpeg' });
 
@@ -2185,9 +2277,29 @@
 
         const wrapper = document.getElementById('pdf-wrapper');
         const actionBar = document.getElementById('preview-action-bar');
+        const element = document.getElementById('pdf-template');
+        const part1 = document.getElementById('pdf-part-1');
+        const part2 = document.getElementById('pdf-part-2');
+
+        element.classList.remove('compact-fit');
+        part1.style.display = 'block';
+        part2.style.display = 'block';
+
         wrapper.style.display = 'flex';
         wrapper.scrollTop = 0;
-        
+
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+        await new Promise(r => setTimeout(r, 120));
+
+        // ตรวจสอบความสูงเทียบกับกระดาษ A4 (794 x 1122 px)
+        const A4_MAX_PX = 1122;
+        if (element.scrollHeight > A4_MAX_PX && element.scrollHeight <= 1240) {
+          element.classList.add('compact-fit');
+          await new Promise(r => setTimeout(r, 80));
+        }
+
         if (isPreview) {
            actionBar.style.display = 'flex';
            return; 
@@ -2195,53 +2307,54 @@
 
         currentPct = 20;
         startSmoothProgress(85, "กำลังสร้างไฟล์เอกสาร...", type === 'pdf' ? "จัดหน้า PDF ขนาด A4" : "สร้างรูปภาพ JPEG ความคมชัดสูง");
-
-        await new Promise(r => setTimeout(r, 250));
-
-        const element = document.getElementById('pdf-template');
-        const part1 = document.getElementById('pdf-part-1');
-        const part2 = document.getElementById('pdf-part-2');
+        await new Promise(r => setTimeout(r, 150));
 
         const safeName = data.name ? data.name.replace(/\s+/g, '_') : 'ไม่ระบุชื่อ';
         const thDateStr = new Date().toLocaleDateString('th-TH').replace(/\//g, '-');
         const fileName = `ดูแลต่อเนื่อง_${safeName}_${thDateStr}`;
 
         try {
-            part1.style.display = 'block';
-            part2.style.display = 'block';
             const totalHeight = element.scrollHeight;
-            const MAX_HEIGHT_1PAGE = 1122;
 
             if (type === 'jpeg' || type === 'both') {
-                const canvasFull = await html2canvas(element, { scale: 2, useCORS: true, logging: false, windowWidth: 794 });
+                const canvasFull = await captureNormalizedCanvas(element);
                 const link = document.createElement('a'); 
                 link.download = fileName + '.jpg'; 
-                link.href = canvasFull.toDataURL('image/jpeg', 1.0); 
+                link.href = canvasFull.toDataURL('image/jpeg', 0.96); 
                 link.click();
             }
 
             if (type === 'pdf' || type === 'both') {
                 const { jsPDF } = window.jspdf;
-                const pdf = new jsPDF('p', 'mm', 'a4');
-                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true });
+                const pdfWidth = pdf.internal.pageSize.getWidth();     // 210 mm
+                const pdfHeightMax = pdf.internal.pageSize.getHeight(); // 297 mm
 
-                if (totalHeight <= MAX_HEIGHT_1PAGE) {
-                    const canvas = await html2canvas(element, { scale: 2, useCORS: true, logging: false, windowWidth: 794 });
-                    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-                    pdf.addImage(canvas.toDataURL('image/jpeg', 1.0), 'JPEG', 0, 0, pdfWidth, pdfHeight);
+                if (totalHeight <= A4_MAX_PX) {
+                    const canvas = await captureNormalizedCanvas(element);
+                    let renderW = pdfWidth;
+                    let renderH = (canvas.height * pdfWidth) / canvas.width;
+                    if (renderH > pdfHeightMax) {
+                      const ratio = pdfHeightMax / renderH;
+                      renderH = pdfHeightMax;
+                      renderW = pdfWidth * ratio;
+                    }
+                    const offsetX = (pdfWidth - renderW) / 2;
+                    pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', offsetX, 0, renderW, renderH);
                 } else {
+                    // แบ่ง 2 หน้าอย่างสะอาด ไม่ตัดกลางตาราง
                     part2.style.display = 'none';
-                    const canvas1 = await html2canvas(element, { scale: 2, useCORS: true, logging: false, windowWidth: 794 });
-                    const pdfHeight1 = (canvas1.height * pdfWidth) / canvas1.width;
-                    pdf.addImage(canvas1.toDataURL('image/jpeg', 1.0), 'JPEG', 0, 0, pdfWidth, pdfHeight1);
+                    const canvas1 = await captureNormalizedCanvas(element);
+                    const pdfHeight1 = Math.min(pdfHeightMax, (canvas1.height * pdfWidth) / canvas1.width);
+                    pdf.addImage(canvas1.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, pdfWidth, pdfHeight1);
 
                     part1.style.display = 'none';
                     part2.style.display = 'block';
-                    const canvas2 = await html2canvas(element, { scale: 2, useCORS: true, logging: false, windowWidth: 794 });
-                    const pdfHeight2 = (canvas2.height * pdfWidth) / canvas2.width;
+                    const canvas2 = await captureNormalizedCanvas(element);
+                    const pdfHeight2 = Math.min(pdfHeightMax, (canvas2.height * pdfWidth) / canvas2.width);
                     
                     pdf.addPage();
-                    pdf.addImage(canvas2.toDataURL('image/jpeg', 1.0), 'JPEG', 0, 0, pdfWidth, pdfHeight2);
+                    pdf.addImage(canvas2.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, pdfWidth, pdfHeight2);
 
                     part1.style.display = 'block';
                 }
