@@ -571,25 +571,33 @@
     .preview-scroll-box {
       width: 100%;
       overflow-x: auto;
+      overflow-y: visible;
       display: flex;
       justify-content: center;
-      padding: 0 12px 30px 12px;
+      align-items: flex-start;
+      flex-shrink: 0;
+      padding: 0 12px 48px 12px;
     }
 
-    /* PDF Template (A4 Print Format - ล็อกขนาดตายตัว 794px ทุกอุปกรณ์/ทุกการซูม) */
+    /* PDF Template (A4 Print Format - ล็อกขนาดตายตัว 794px และขยายพื้นหลังสีขาวเต็มความสูงเอกสารเสมอ) */
     .pdf-container {
       width: 794px !important;
       min-width: 794px !important;
       max-width: 794px !important;
+      height: auto !important;
+      min-height: 1122px;
+      display: flow-root;
+      overflow: visible !important;
       flex-shrink: 0;
-      background: #ffffff;
+      background: #ffffff !important;
+      background-color: #ffffff !important;
       color: #000000;
-      padding: 14px 24px 16px 24px;
+      padding: 14px 24px 22px 24px;
       box-sizing: border-box;
       font-family: 'Sarabun', sans-serif !important;
       font-size: 11.5px;
       line-height: 1.32;
-      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      box-shadow: 0 0 24px rgba(0,0,0,0.55);
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
     }
@@ -2186,7 +2194,7 @@
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
       const exactWidth = 794;
-      const exactHeight = Math.ceil(targetEl.getBoundingClientRect().height || targetEl.scrollHeight);
+      const exactHeight = Math.ceil(Math.max(targetEl.scrollHeight, targetEl.offsetHeight, targetEl.getBoundingClientRect().height));
 
       return await html2canvas(targetEl, {
         scale: 2,
@@ -2295,7 +2303,7 @@
 
         // ตรวจสอบความสูงเทียบกับกระดาษ A4 (794 x 1122 px)
         const A4_MAX_PX = 1122;
-        if (element.scrollHeight > A4_MAX_PX && element.scrollHeight <= 1240) {
+        if (element.scrollHeight > A4_MAX_PX && element.scrollHeight <= 1320) {
           element.classList.add('compact-fit');
           await new Promise(r => setTimeout(r, 80));
         }
@@ -2330,7 +2338,7 @@
                 const pdfWidth = pdf.internal.pageSize.getWidth();     // 210 mm
                 const pdfHeightMax = pdf.internal.pageSize.getHeight(); // 297 mm
 
-                if (totalHeight <= A4_MAX_PX) {
+                if (totalHeight <= 1190) {
                     const canvas = await captureNormalizedCanvas(element);
                     let renderW = pdfWidth;
                     let renderH = (canvas.height * pdfWidth) / canvas.width;
@@ -2343,20 +2351,28 @@
                     pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', offsetX, 0, renderW, renderH);
                 } else {
                     // แบ่ง 2 หน้าอย่างสะอาด ไม่ตัดกลางตาราง
+                    const prevMinH = element.style.minHeight;
+                    element.style.minHeight = 'auto';
+
                     part2.style.display = 'none';
                     const canvas1 = await captureNormalizedCanvas(element);
-                    const pdfHeight1 = Math.min(pdfHeightMax, (canvas1.height * pdfWidth) / canvas1.width);
-                    pdf.addImage(canvas1.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, pdfWidth, pdfHeight1);
+                    let w1 = pdfWidth;
+                    let h1 = (canvas1.height * pdfWidth) / canvas1.width;
+                    if (h1 > pdfHeightMax) { const r1 = pdfHeightMax / h1; h1 = pdfHeightMax; w1 = pdfWidth * r1; }
+                    pdf.addImage(canvas1.toDataURL('image/jpeg', 0.96), 'JPEG', (pdfWidth - w1) / 2, 0, w1, h1);
 
                     part1.style.display = 'none';
                     part2.style.display = 'block';
                     const canvas2 = await captureNormalizedCanvas(element);
-                    const pdfHeight2 = Math.min(pdfHeightMax, (canvas2.height * pdfWidth) / canvas2.width);
+                    let w2 = pdfWidth;
+                    let h2 = (canvas2.height * pdfWidth) / canvas2.width;
+                    if (h2 > pdfHeightMax) { const r2 = pdfHeightMax / h2; h2 = pdfHeightMax; w2 = pdfWidth * r2; }
                     
                     pdf.addPage();
-                    pdf.addImage(canvas2.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, pdfWidth, pdfHeight2);
+                    pdf.addImage(canvas2.toDataURL('image/jpeg', 0.96), 'JPEG', (pdfWidth - w2) / 2, 0, w2, h2);
 
                     part1.style.display = 'block';
+                    element.style.minHeight = prevMinH;
                 }
                 
                 pdf.save(fileName + '.pdf');
