@@ -623,40 +623,67 @@
     .pdf-table th, .pdf-table td { border: 1px solid #000; padding: 4px 5px; text-align: left; word-wrap: break-word; overflow-wrap: break-word; }
     .cb { font-size: 12.5px; margin-right: 2px; line-height: 1.1; }
 
-    /* Print Mode */
+    /* Print Mode - พิมพ์ 1 หน้า A4 เป๊ะๆ ไม่มีหน้าว่างและไม่ตัดแบ่ง 7 แผ่น */
     @media print {
       @page {
         size: A4 portrait;
-        margin: 8mm;
+        margin: 6mm;
       }
-      body * {
-        visibility: hidden;
+      html, body {
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+        display: block !important;
       }
-      #pdf-wrapper, #pdf-template, #pdf-template * {
-        visibility: visible !important;
+      body > *:not(#pdf-wrapper) {
+        display: none !important;
       }
       #pdf-wrapper {
         position: static !important;
+        inset: auto !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
         display: block !important;
-        background: transparent !important;
+        background: #ffffff !important;
+        backdrop-filter: none !important;
         padding: 0 !important;
+        margin: 0 !important;
         overflow: visible !important;
       }
-      .preview-toolbar {
+      .preview-toolbar,
+      #preview-action-bar {
         display: none !important;
       }
       .preview-scroll-box {
-        padding: 0 !important;
-        overflow: visible !important;
         display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
       }
       #pdf-template {
         width: 100% !important;
-        min-width: 100% !important;
+        min-width: 0 !important;
         max-width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
         box-shadow: none !important;
         padding: 0 !important;
         margin: 0 !important;
+        background: #ffffff !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #pdf-part-1, #pdf-part-2, .pdf-table, .pdf-table tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
     }
 
@@ -2178,6 +2205,19 @@
     }
 
     function printPreviewDoc() {
+      const el = document.getElementById('pdf-template');
+      if (el) {
+        const h = el.scrollHeight;
+        if (h > 1060) {
+          const zoomRatio = Math.max(0.76, Math.min(1, 1045 / h));
+          el.style.zoom = zoomRatio.toFixed(3);
+        } else {
+          el.style.zoom = '1';
+        }
+        window.addEventListener('afterprint', () => {
+          el.style.zoom = '1';
+        }, { once: true });
+      }
       window.print();
     }
 
